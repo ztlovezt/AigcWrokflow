@@ -1,0 +1,235 @@
+{
+	"mediaGenerationDisabledOnce": true,
+	"settings": {
+		"customProviders": [
+			{
+				"id": "minimax",
+				"label": "MiniMax（直连）",
+				"apiUrl": "https://api.minimax.chat/v1",
+				"apiKey": "sk-cp-2Jn0Rv9HUNHB82R2DCayfUynxCsyLmH6hT-aCwY4lZTF8jUYfrkZtTGqu3zPj2ZO6Tq3DfnQ2ORjI9ZpGKCan1P0gm64o3Vjp_21rPF2wea48lH2C49Kh3A",
+				"protocol": "openai-completions",
+				"models": [
+					{
+						"id": "MiniMax-M3.1-Flash",
+						"label": "MiniMax M3.1 Flash（直连）",
+						"contextWindow": 204800,
+						"maxOutputTokens": 32768
+					}
+				]
+			}
+		],
+		"toonflowProvider": null,
+		"multiTenantEnabled": false,
+		"stores": {
+			"toonflow.projectList": {
+				"project": {
+					"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\liantiao01",
+					"name": "liantiao01",
+					"lastOpenedAt": 1798335567277
+				},
+				"projectList": [
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\liantiao01",
+						"name": "liantiao01",
+						"lastOpenedAt": 1798335567277
+					},
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\testplan01",
+						"name": "testplan01",
+						"lastOpenedAt": 1798304066545
+					},
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\_probeAssetLib",
+						"name": "_probeAssetLib",
+						"lastOpenedAt": 1797699271003
+					},
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\e2e_y1_demo",
+						"name": "e2e_y1_demo",
+						"lastOpenedAt": 1797044608175
+					},
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\myProject",
+						"name": "myProject",
+						"lastOpenedAt": 1796913541202
+					}
+				],
+				"sceneList": [
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\u3_minimax_scene2",
+						"name": "u3_minimax_scene2",
+						"lastOpenedAt": 1797168226923
+					},
+					{
+						"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\u3_minimax_scene",
+						"name": "u3_minimax_scene",
+						"lastOpenedAt": 1796872778398
+					}
+				]
+			},
+			"toonflow:documentLayout:C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\myProject": {
+				"layout": {
+					"grid": {
+						"root": {
+							"type": "branch",
+							"data": [],
+							"size": 883.546875
+						},
+						"width": 2229.078125,
+						"height": 883.546875,
+						"orientation": "HORIZONTAL"
+					},
+					"panels": {}
+				},
+				"treeWidth": 260,
+				"tabs": []
+			},
+			"toonflow:documentLayout:C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\testplan01": {
+				"layout": {
+					"grid": {
+						"root": {
+							"type": "branch",
+							"data": [],
+							"size": 741.96875
+						},
+						"width": 1633.046875,
+						"height": 741.96875,
+						"orientation": "HORIZONTAL"
+					},
+					"panels": {}
+				},
+				"treeWidth": 260,
+				"tabs": []
+			},
+			"toonflow:documentTree:c:/ai/ai_agent/ai自媒体赛道/toonflow/data/workspaces/testplan01": {
+				"expandedKeys": [
+					"[\"canvas\",\"画布1.json\"]"
+				]
+			},
+			"toonflow.originalWorkbench.chatModel": [
+				"workbuddyCli",
+				"hy4std"
+			],
+			"toonflow.nodeModels": {
+				"image": "[\"workbuddyImage\",\"workbuddy-image-generator\"]"
+			},
+			"toonflow:documentLayout:C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\liantiao01": {
+				"layout": {
+					"grid": {
+						"root": {
+							"type": "branch",
+							"data": [
+								{
+									"type": "leaf",
+									"data": {
+										"views": [
+											"[\"file\",\"C:\\\\AI\\\\Ai_Agent\\\\AI自媒体赛道\\\\toonflow\\\\data\\\\workspaces\\\\liantiao01\",\"assets/chat/1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png\",\"\"]"
+										],
+										"activeView": "[\"file\",\"C:\\\\AI\\\\Ai_Agent\\\\AI自媒体赛道\\\\toonflow\\\\data\\\\workspaces\\\\liantiao01\",\"assets/chat/1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png\",\"\"]",
+										"id": "3"
+									},
+									"size": 2275.625
+								}
+							],
+							"size": 840.96875
+						},
+						"width": 2275.625,
+						"height": 840.96875,
+						"orientation": "HORIZONTAL"
+					},
+					"panels": {
+						"[\"file\",\"C:\\\\AI\\\\Ai_Agent\\\\AI自媒体赛道\\\\toonflow\\\\data\\\\workspaces\\\\liantiao01\",\"assets/chat/1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png\",\"\"]": {
+							"id": "[\"file\",\"C:\\\\AI\\\\Ai_Agent\\\\AI自媒体赛道\\\\toonflow\\\\data\\\\workspaces\\\\liantiao01\",\"assets/chat/1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png\",\"\"]",
+							"contentComponent": "extView",
+							"tabComponent": "editorTab",
+							"title": "1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png"
+						}
+					},
+					"activeGroup": "3"
+				},
+				"treeWidth": 260,
+				"tabs": [
+					{
+						"id": "[\"file\",\"C:\\\\AI\\\\Ai_Agent\\\\AI自媒体赛道\\\\toonflow\\\\data\\\\workspaces\\\\liantiao01\",\"assets/chat/1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png\",\"\"]",
+						"preview": true,
+						"selection": {
+							"filePath": "assets/chat/1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png",
+							"label": "1bdeedfd-ae7a-4fd5-8270-9f336a08be3c.png"
+						},
+						"extensionId": "ext-image"
+					}
+				]
+			},
+			"toonflow:documentTree:c:/ai/ai_agent/ai自媒体赛道/toonflow/data/workspaces/liantiao01": {
+				"expandedKeys": [
+					"[\"directory\",\".agent\"]",
+					"[\"directory\",\"assets\"]",
+					"[\"directory\",\"assets/1485221b-af54-47f4-b8c1-ade01eb481f7\"]",
+					"[\"directory\",\"assets/40b58acf-0cc1-4c46-8719-e83712bdcf46\"]",
+					"[\"directory\",\"assets/2c3b53a9-6b17-4f1f-a970-b3a6f3302301\"]",
+					"[\"directory\",\"剪辑工程\"]",
+					"[\"directory\",\"assets/chat\"]"
+				]
+			}
+		},
+		"privacy": {
+			"dataCollectionEnabled": false
+		},
+		"helloCompleted": true,
+		"mediaProviderConfigs": {
+			"comfyuiLocal": {
+				"endpoint": "http://127.0.0.1:8188"
+			}
+		},
+		"ui": {
+			"theme": "dark",
+			"primaryColor": "#a855f7"
+		},
+		"general": {
+			"nodeMenu": [
+				"remote-textNode",
+				"remote-imageNode",
+				"remote-videoNode",
+				"remote-audioNode",
+				"remote-audioGenerationNode",
+				{
+					"type": "remote-frameAnalysisNode",
+					"hidden": true
+				},
+				"remote-imageGenerationNode",
+				"remote-trumanMap",
+				"remote-videoGenerationNode",
+				{
+					"id": "group:eb22e80f-c56b-482e-ac48-1da03380bae4",
+					"label": "新分组",
+					"children": [
+						{
+							"id": "group:5da1a7e4-feca-40b2-8d55-3a2c2dfc2180",
+							"label": "新分组 2",
+							"children": []
+						}
+					]
+				}
+			],
+			"assetFoldersExpanded": true,
+			"canvasCompositingEnabled": true
+		}
+	},
+	"pluginInstalledAt": {
+		"skill:goodSkill": 1797134915389,
+		"skill:t6gateDemo": 1797170034988,
+		"agent:t5probe": 1797248533446
+	},
+	"disabledSkills": [],
+	"a2a": {
+		"enabled": true,
+		"directory": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\toonflow\\data\\workspaces\\myProject",
+		"providerId": "minimax",
+		"modelId": "MiniMax-M3.1-Flash",
+		"thinkingLevel": "off",
+		"token": "051dc0d9a92379361e53bedd18dd70859e70bb039e59d779c35a7f711e156da6"
+	},
+	"directorStyleLibrary": {
+		"root": "D:\\MiniMaxH3_ComfyUI\\洋子工作台OTA\\directorStyleLibrary"
+	}
+}

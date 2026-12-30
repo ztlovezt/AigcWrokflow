@@ -1,0 +1,371 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://toonflow.local/schemas/shot-package.schema.json",
+  "title": "shot-package/1",
+  "description": "ShotPackage：T6 创作域产出的镜头包，经 film_bridge 适配器交给 T5 正式生产链（O1 ShotPackage/上下文校验 → O2 GenerationUnit 与成本档 → O3 资产绑定与 manifest → R4/N3）。本 schema 只定义**交接契约的形态**，不定义创作态与证据态的归属（D2：创作态归 Toonflow，证据态归 Django；契约只做映射）。来源：[R] §13（ShotPackage 为『待 spike 验证的候选共享契约』，L701–708 列出的 6 项缺口逐条对应本文 §4 的待裁决登记）、[R] §9.1 L465–472（FilmShot / ShotRevision 概念）、[U] docs/architecture/CANVAS-CONTRACT.md §1.1–§1.4（节点/边真实形态）。fail-closed：缺必填、缺 validator、类型不符一律拒绝，不得默认值兜底。",
+  "type": "object",
+  "required": [
+    "schema",
+    "shot_set_hash",
+    "source_mode",
+    "source_project",
+    "shots",
+    "validators",
+    "context_manifest_hash"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "shot-package/1"
+    },
+    "shot_set_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "本 ShotPackage 全体 shot 的规范化内容哈希。handoff_t5 唯一性键 (source_project, shot_set_hash, target_pipeline_version) 的组成部分之一（[R] L710）。计算口径见 docs/contract/SHOT-PACKAGE.md §3.1，必须与 ShotExecutionReceipt.shot_set_hash 逐字符一致。"
+    },
+    "source_mode": {
+      "type": "string",
+      "enum": ["original", "remake"],
+      "description": "创作来源模式。original = 原创链（O0–O3 前置节点产出共享 R4 所需语义）；remake = 复刻链（R0–R3 既有链路）。两者的合法生成方式不同，禁止混用（[R] L699：原创链『不是跳过 R0–R3，也不是伪造 breakdown，而是受控替换原创场景下的前置语义』）。"
+    },
+    "source_project": {
+      "type": "object",
+      "required": ["toonflow_project_id", "film_project_id"],
+      "additionalProperties": false,
+      "description": "来源项目标识。两个系统模型不可直接互认，桥接层必须同时保留两侧 id（[R] L686）。",
+      "properties": {
+        "toonflow_project_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Toonflow 工作区项目 id（创作域）。"
+        },
+        "film_project_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "平台侧 FilmProject id（证据域）。"
+        }
+      }
+    },
+    "target_pipeline_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "目标 T5 管线键+版本（如 original.h3.local_to_api.v1）。handoff_t5 唯一性键的第三部分（[R] L710）。不参与 shot_set_hash 计算。"
+    },
+    "settings_revision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "入队时固化的设置快照版本号；切档只影响下一次任务（[R] §14 行为闭环 3）。与平台 ExecutionAttempt 的 settings 固化口径对齐。"
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "description": "镜头列表。每个元素是一个不可变版本的镜头（ShotRevision 语义：[R] L470）。单镜重拍应新增版本而不是覆盖 —— 故 ShotPackage 内同一 shot_id 不重复出现，版本演进由 shot_set_hash 变化体现。",
+      "items": {
+        "$ref": "#/definitions/shot"
+      }
+    },
+    "validators": {
+      "type": "array",
+      "minItems": 1,
+      "description": "校验记录列表。**不得为空** —— 空列表即『未校验』，按 fail-closed 拒绝。记录哪些 validator 在什么输入上通过（[R] L701 要求补『校验记录和批准哈希』）。",
+      "items": {
+        "$ref": "#/definitions/validator"
+      }
+    },
+    "context_manifest_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "ContextManifest（创作上下文锁定清单）的哈希。与 shot_set_hash 一起把『这一镜在什么上下文下被创作出来』固定下来，供交接后核对。哈希口径见 docs/contract/SHOT-PACKAGE.md §3.2。"
+    }
+  },
+  "definitions": {
+    "shot": {
+      "type": "object",
+      "required": [
+        "shot_id",
+        "ordinal",
+        "duration",
+        "fps",
+        "aspect",
+        "prompt_ir",
+        "seed",
+        "workflow_template",
+        "source_mode"
+      ],
+      "additionalProperties": false,
+      "description": "单个镜头的不可变版本（ShotRevision）。",
+      "properties": {
+        "shot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "逻辑镜头的稳定身份标识。**不依赖列表下标** —— 交接、回执与重拍都要稳定指向『同一镜』（[R] L469）。规则见 docs/contract/SHOT-PACKAGE.md §3.3。"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "镜头在 ShotPackage 内的顺序号，从 1 开始。用于时间线与拼接顺序（[R] L469『目标时长/fps/画幅』与顺序）。注意：ordinal 是**排序依据**，稳定身份以 shot_id 为准。"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "目标时长，单位秒。帧数换算见 docs/contract/SHOT-PACKAGE.md §3.4（帧数/秒数/fps 与本机帧上限的映射是 [R] L706 的待验证项，本 schema 只校验正数与 fps 一致性）。"
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240,
+          "description": "帧率。与 duration 共同决定总帧数 = round(duration * fps)。"
+        },
+        "aspect": {
+          "type": "string",
+          "pattern": "^[0-9]{1,3}:[0-9]{1,3}$",
+          "description": "画幅，宽:高。例 \"16:9\" / \"9:16\" / \"1:1\"。"
+        },
+        "prompt_ir": {
+          "type": "object",
+          "required": ["segments"],
+          "additionalProperties": false,
+          "description": "提示词中间表示。**不是**最终 prompt 字符串 —— 最终 prompt 由 T5 的 R4（提示词六段式）从 IR 编译产生；IR 是创作域的结构化意图，交接后仍可复算（[R] L707『创作意图、负面提示、seed、workflow 模板…』）。",
+          "properties": {
+            "segments": {
+              "type": "array",
+              "minItems": 1,
+              "description": "提示词分段。分段而非单串，是为了让 R4 的六段式校验有结构化输入。",
+              "items": {
+                "type": "object",
+                "required": ["role", "text"],
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": ["subject", "action", "environment", "camera", "lighting", "style"],
+                    "description": "分段角色。枚举对应 T5 R4 的提示词六段式（[R] config/pipelines/remake.h3.local_to_api.v1.json R4 notes：『提示词六段式 + workflow build + E3 契约校验』）。"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "node_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "引用画布上的产出节点 id（[U] CANVAS-CONTRACT §1.1 Node.id）。用于把镜头回指到创作态画布，不参与 shot_id 稳定性。"
+                  }
+                }
+              }
+            },
+            "negative": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "负面提示词清单。创作态与证据态都需要的显式否定项（[R] L707）。"
+            }
+          }
+        },
+        "negative": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "镜头的负面提示词清单（顶层冗余携带，便于单镜独立校验与重拍时对比）。"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "随机种子。显式固定以保证可复算（[R] L707）。**必填** —— 缺 seed 意味着该镜不可复现，fail-closed 拒绝。"
+        },
+        "workflow_template": {
+          "type": "object",
+          "required": ["workflow_id"],
+          "additionalProperties": false,
+          "description": "workflow 模板引用。**不是** workflow 本体 —— workflow 由 R4 的 workflow_builder_adapter 依 units/content_map/reference_bindings 生成；此处只锁定『用哪个模板』这一创作意图（[R] L707『workflow 模板』）。",
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "模板标识。"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "模板版本。模板升版须显式声明，不得隐式跟随。"
+            },
+            "params": {
+              "type": "object",
+              "description": "模板参数。**允许空对象** —— 参数可由 R4 依 units 推导；此处的显式值优先。"
+            }
+          }
+        },
+        "dialogue": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "description": "台词。**允许 null** —— 旁白镜头/空镜无台词。S08 台词秒数是必需依赖（[R] L389『S04 分场与 S08 台词秒数不得缺失』），但那是**创作阶段**的依赖；单镜无台词不应被拒绝。",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "speaker": {
+              "type": "string",
+              "minLength": 1
+            },
+            "duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "台词时长（秒）。"
+            },
+            "lang": {
+              "type": "string",
+              "minLength": 2
+            }
+          }
+        },
+        "asset_bindings": {
+          "type": "array",
+          "description": "本镜关联的资产绑定。**允许为空数组** —— 『哪些镜头/模型允许无参考图，不能虚构「每镜必须有图」的规则』（[R] L705）。是否允许无参考图由 model capability 决定，那是 [R] L903/§20.1 的要求：允许无参考图的模型/镜头须在 schema 显式声明。",
+          "items": {
+            "$ref": "#/definitions/asset_binding"
+          }
+        },
+        "continuity": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "跨镜连续性声明。S09 要求『跨镜连续性（左右轴线、姿势接力）显式声明』（[R] L426）。**允许为空对象** —— 显式声明『无连续性约束』与未声明是不同的事，故用对象而非必填字段表达。",
+          "properties": {
+            "axis": {
+              "type": "string",
+              "enum": ["left", "right", "neutral", "unknown"],
+              "description": "左右轴线。unknown 表示作者未声明 —— 与声明 neutral 语义不同，不可互相替代。"
+            },
+            "pose_handoff_from": {
+              "type": "string",
+              "minLength": 1,
+              "description": "姿势接力来源 shot_id。构成 Shot 间的显式引用图。"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        "source_mode": {
+          "type": "string",
+          "enum": ["original", "remake"],
+          "description": "镜头级来源模式。**必须与包级 source_mode 一致** —— 顶层校验器强制该不变量（见 docs/contract/SHOT-PACKAGE.md §3.5）。包级与镜头级都携带，是为了让单镜被单独抽取校验时仍能判定来源（fail-closed：无法判定即拒绝）。"
+        },
+        "revision": {
+          "type": "object",
+          "required": ["revision", "payload_hash"],
+          "additionalProperties": false,
+          "description": "该镜头版本的不可变标识（ShotRevision：[R] L470）。",
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "同一 shot_id 的第几版。从 1 起，单镜重拍递增。"
+            },
+            "payload_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "该镜头实际提交 payload 的哈希。**与 ExecutionAttempt.payload_hash 口径对齐**（平台 models.py `payload_hash = CharField(max_length=64)`）。实际 payload 必须与被批准对象一致（[R] L690），故该字段与批准对象并列记录。"
+            },
+            "plan_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "该镜头所属 plan 的哈希。与 ExecutionAttempt.plan_hash 对齐（平台 models.py `plan_hash = CharField(max_length=64)`）。"
+            }
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "ref"],
+            "additionalProperties": false,
+            "description": "创作态引用（画布节点、边等）。仅用于回指创作现场，**不参与生产证据**。",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["node", "edge", "skill", "asset"]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "data_type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "引用对象的 dataType（[U] CANVAS-CONTRACT §1.1 NodeDataType）。边本身不携带类型，类型由两端节点 handle 决定（[U] §1.2）。"
+              }
+            }
+          }
+        }
+      }
+    },
+    "asset_binding": {
+      "type": "object",
+      "required": ["slot", "asset_id"],
+      "additionalProperties": false,
+      "description": "资产绑定。R3 的 reference_bindings 按 content_map 槽位从资产库绑定 asset_id（[R] config/pipelines/remake.h3.local_to_api.v1.json R3 notes）。**不要求引用图存在** —— 资产可能是平台资产库里的既有 asset。",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "description": "content_map 槽位名。槽位的合法生成方式（[R] L704）是待验证项；本 schema 只要求非空且在包内唯一。",
+          "description": "content_map 槽位名。槽位集合与生成规则由 O2（GenerationUnit 与成本档）产出；本 schema 不校验槽位集合的语义正确性（fail-closed 的边界：语义校验属 O2/O3 的 validator 职责，见 docs/contract/SHOT-PACKAGE.md §4）。"
+        },
+        "asset_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "平台资产库中的 asset id。"
+        },
+        "asset_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "资产内容哈希。绑定须钉住内容，否则资产变更后旧绑定不可复算。"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["reference", "style", "character", "environment", "prop"],
+          "description": "资产在本镜中的角色。**角色枚举是新增·待裁决** —— [R] 未给出资产角色枚举表。"
+        },
+        "optional": {
+          "type": "boolean",
+          "description": "该绑定是否可选（如『若存在则参考』）。默认语义由包级 validator 决定，不在 schema 内兜底。"
+        }
+      }
+    },
+    "validator": {
+      "type": "object",
+      "required": ["validator_id", "passed"],
+      "additionalProperties": false,
+      "description": "校验记录。passed=false 必须在提交前被拒绝 —— fail-closed。",
+      "properties": {
+        "validator_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "校验器标识。O1（ShotPackage/上下文校验）产出的记录应带此 id（[R] L699）。"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "校验器版本。版本化要求（[R] L699：『节点类型、输入 schema、校验与批准必须显式版本化』）。"
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "是否通过。为 false 时包整体被拒（fail-closed）。"
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "被校验输入的哈希，使校验记录可复算。"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

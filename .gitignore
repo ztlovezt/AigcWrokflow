@@ -1,0 +1,166 @@
+# ===== GitHub 推送用 .gitignore（工作区根） =====
+# 目的：把「工程路径与代码」同步到 GitHub，同时严格排除凭据、运行数据、
+#       依赖目录、体积巨大的中间产物与本地工具链。
+# 口径：只纳入可复现的源码 / 配置 / 文档 / 验收证据；不纳入本机运行态。
+# 注意：所有目录型规则**根锚定**（前导 /），避免误伤同名源码目录
+#       （如 toonflow/packages/multiTenant/models/ 是源码包，不是模型权重）。
+
+# ── 密钥与本地配置（绝对不入库）──────────────────────────────
+.env
+.env.*
+*.env
+!*.env.example
+rea_video_vlm.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*_rsa
+*_ed25519
+credentials.json
+service-account*.json
+*_token.json
+.claude/settings.local.json
+**/.mcp.json
+
+# ── 依赖与构建产物 ──────────────────────────────────────────
+node_modules/
+**/node_modules/
+.venv/
+**/.venv/
+.venv_qa/
+**/.venv_qa/
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+**/*.egg-info/
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+**/.mypy_cache/
+.ruff_cache/
+**/.ruff_cache/
+/dist/
+/build/
+**/dist/
+**/build/
+.next/
+**/.next/
+.turbo/
+**/.turbo/
+*.tsbuildinfo
+
+# ── 本地工具链与临时脚本（不入库）───────────────────────────
+/.tools/
+!.tools/README.md
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+**/AppData/
+
+# ── 运行态与运行数据 ────────────────────────────────────────
+/apps/data/
+**/apps/data/
+/data/nativeAccounts/
+**/data/nativeAccounts/
+chrome_ck.db
+**/chrome_ck.db
+*.log
+*.log.*
+**/logs/
+/toonflow/data/tools/
+/toonflow/data/workspaces/
+/toonflow/data/nodes/
+/toonflow/data/mediaTasks/
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# ── 中间产物与大体积工作目录 ────────────────────────────────
+/out/
+/.film-backups/
+/restored/
+/_bili_work/
+/_qa_g1/
+/_probe/
+/_cap_*/
+/downloads/
+/models/
+/platform/out/
+/platform/models/
+/_seedance_output/
+/output/backups/
+/output/tmp_redteam/
+/output/output/
+
+# ── 验证证据目录（量大且可再生成；仅保留批次一正式报告）────────
+/output/verification/*
+!/output/verification/p606_20261229/
+!/output/verification/p606_20261229/**
+
+# ── 媒体与大资产 ────────────────────────────────────────────
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.psd
+*.ai
+*.prproj
+*.aep
+*.zip
+!docs/**/*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.iso
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.bin
+*.gguf
+*.glb
+
+# ── 第三方 vendored 依赖（大体积）───────────────────────────
+/Skills/mediacrawler/
+**/Site-packages/
+**/vendor/
+**/third_party/
+
+# ── 抓包日志与登录态（真实凭据，绝不入库）────────────────────
+**/.cookies/
+**/cookies.txt
+**/*netlog*.json
+**/*_cookies*.json
+**/cookies.json
+
+# ── 备份与临时产物的完整形态（上一轮 *.bak 规则漏掉 .bak_<日期> 形式）──
+*.bak
+*.bak_*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.timestamp-*
+*.retired
+**/.cookies/
+**/*netlog*.json
+
+# ── 第三方工具包与临时目录（含内嵌密钥的预编译产物）────────
+output/tmp/
+output/jimeng_cli_research/
+**/novel_win/
+**/*.cjs
+**/runtime/

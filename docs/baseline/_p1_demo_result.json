@@ -1,0 +1,214 @@
+{
+  "01_hello": {
+    "note": "登录页（图形验证码登录门真实存在）",
+    "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_01_hello.png",
+    "url": "http://127.0.0.1:3000/#/home",
+    "text": "25 : 23 : 10 : 06 🔥双十二充值狂欢🔥Toonflow 充值加赠！单笔阶梯送：充100得120，充1000得1250，冲3000得3900！充得越多，送得越狠，最高加赠30%！ 限时参与 Toonflow 首页 项目 探索 素材库 插件市场 白模预演 更多 今天要做点什么？ 工作目录 选择模型 选择工作目录 请先选择一个空文件夹作为工作目录，画布和素材会保存在这里。 项目 更多 新建项目 或打开已有项目 探索 更多 kongbai 芯·纪元 0 ACT AI全自动生成的创意混剪 0 ACT Storm2爆款视频复刻 6",
+    "vueFlow": 0,
+    "nodes": 0,
+    "edges": 0,
+    "handles": [],
+    "handleValid": 0,
+    "nodeIds": []
+  },
+  "02_home": {
+    "note": "首页：项目 / 探索 / 素材库 / 插件市场 / 白模预演",
+    "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_02_home.png",
+    "url": "http://127.0.0.1:3000/#/home",
+    "text": "25 : 23 : 09 : 57 🔥双十二充值狂欢🔥Toonflow 充值加赠！单笔阶梯送：充100得120，充1000得1250，冲3000得3900！充得越多，送得越狠，最高加赠30%！ 限时参与 Toonflow 首页 项目 探索 素材库 插件市场 白模预演 更多 今天要做点什么？ 工作目录 选择模型 选择工作目录 请先选择一个空文件夹作为工作目录，画布和素材会保存在这里。 项目 更多 新建项目 或打开已有项目 探索 更多 kongbai 芯·纪元 0 ACT AI全自动生成的创意混剪 0 ACT Storm2爆款视频复刻 6",
+    "vueFlow": 0,
+    "nodes": 0,
+    "edges": 0,
+    "handles": [],
+    "handleValid": 0,
+    "nodeIds": []
+  },
+  "03_picker": {
+    "note": "目录浏览器：已进入 myProject（可见 p1TypedEdges.json）",
+    "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_03_picker.png",
+    "url": "http://127.0.0.1:3000/#/home",
+    "text": "25 : 23 : 09 : 46 🔥双十二充值狂欢🔥Toonflow 充值加赠！单笔阶梯送：充100得120，充1000得1250，冲3000得3900！充得越多，送得越狠，最高加赠30%！ 限时参与 Toonflow 首页 项目 探索 素材库 插件市场 白模预演 更多 今天要做点什么？ 工作目录 选择模型 选择工作目录 请先选择一个空文件夹作为工作目录，画布和素材会保存在这里。 项目 更多 新建项目 或打开已有项目 探索 更多 kongbai 芯·纪元 0 ACT AI全自动生成的创意混剪 0 ACT Storm2爆款视频复刻 6 选择服务器工作目录 服务器工作区 / myProject 新建文件夹 名称 操作 p1TypedEdges.json 重命名 删除 取消 选择此目录",
+    "vueFlow": 0,
+    "nodes": 0,
+    "edges": 0,
+    "handles": [],
+    "handleValid": 0,
+    "nodeIds": []
+  },
+  "04_workspace": {
+    "note": "工作区：左侧画布列表 + 中部 VueFlow 画布",
+    "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_04_workspace.png",
+    "url": "http://127.0.0.1:3000/#/workspace",
+    "text": "文本 图片生成 图片 文本 p1TypedEdges 85% 画布 文档 新对话 你好，我是 Toonflow 助手 从一个想法开始 聊聊你的故事、画面或镜头，让我们一起把想法落到画布上。 搭建创作画布 把创意串成清晰的节点流程 梳理故事分镜 拆解故事，安排画面与镜头 生成图片素材 为角色和场景寻找视觉方向 点击填入提示，也可以直接输入，或添加图片、视频和文档。 输入消息，长按语音输入，@ 提及节点输出或全局素材… 选择模型",
+    "vueFlow": 1,
+    "nodes": 4,
+    "edges": 2,
+    "handles": [
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      }
+    ],
+    "handleValid": 0,
+    "nodeIds": [
+      "text1",
+      "imgGen1",
+      "img1",
+      "text2"
+    ]
+  },
+  "05_canvas_typed_edges": {
+    "note": "P1 演示画布：typed handles + 类型兼容连线",
+    "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_05_canvas_typed_edges.png",
+    "url": "http://127.0.0.1:3000/#/workspace",
+    "text": "文本 图片生成 图片 文本 p1TypedEdges 85% 画布 文档 p1TypedEdges 新对话 你好，我是 Toonflow 助手 从一个想法开始 聊聊你的故事、画面或镜头，让我们一起把想法落到画布上。 搭建创作画布 把创意串成清晰的节点流程 梳理故事分镜 拆解故事，安排画面与镜头 生成图片素材 为角色和场景寻找视觉方向 点击填入提示，也可以直接输入，或添加图片、视频和文档。 输入消息，长按语音输入，@ 提及节点输出或全局素材… 选择模型",
+    "vueFlow": 1,
+    "nodes": 4,
+    "edges": 2,
+    "handles": [
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      }
+    ],
+    "handleValid": 0,
+    "nodeIds": [
+      "text1",
+      "imgGen1",
+      "img1",
+      "text2"
+    ]
+  },
+  "canvasInfo": {
+    "url": "http://127.0.0.1:3000/#/workspace",
+    "text": "文本 图片生成 图片 文本 p1TypedEdges 85% 画布 文档 p1TypedEdges 新对话 你好，我是 Toonflow 助手 从一个想法开始 聊聊你的故事、画面或镜头，让我们一起把想法落到画布上。 搭建创作画布 把创意串成清晰的节点流程 梳理故事分镜 拆解故事，安排画面与镜头 生成图片素材 为角色和场景寻找视觉方向 点击填入提示，也可以直接输入，或添加图片、视频和文档。 输入消息，长按语音输入，@ 提及节点输出或全局素材… 选择模型",
+    "vueFlow": 1,
+    "nodes": 4,
+    "edges": 2,
+    "handles": [
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-top vue-flow__handle-null nodrag nopan target connectable connectablestart connectableend connectionindicator"
+      },
+      {
+        "id": null,
+        "dir": "source",
+        "cls": "vue-flow__handle-bottom vue-flow__handle-null nodrag nopan source connectable connectablestart connectableend connectionindicator"
+      }
+    ],
+    "handleValid": 0,
+    "nodeIds": [
+      "text1",
+      "imgGen1",
+      "img1",
+      "text2"
+    ]
+  },
+  "reject": null,
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

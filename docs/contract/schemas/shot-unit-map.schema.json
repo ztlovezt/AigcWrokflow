@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://toonflow.local/schemas/shot-unit-map.schema.json",
+  "title": "shot-unit-map/1",
+  "description": "Shot→GenerationUnit 映射（版本化）。一个 GenerationUnit 可聚合多个 Shot（[R] L472、L634）；映射必须版本化，因为 ShotExecutionReceipt.shot_ids[] 必须与该映射版本一致，否则回执无法证明『这一镜由哪次执行产出』（[R] L472）。本 schema 覆盖 [R] L701 的第 1 项缺口『Shot→GenerationUnit 的一对一/聚合/拆分规则与稳定 ID』。",
+  "type": "object",
+  "required": [
+    "schema",
+    "shot_map_revision",
+    "shot_set_hash",
+    "source_project",
+    "target_pipeline_version",
+    "units",
+    "shot_index"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "shot-unit-map/1"
+    },
+    "shot_map_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "映射版本标识（内容哈希）。**映射变更即新 revision**，旧 revision 必须仍可解析 —— 旧回执指向旧 revision，不因新映射而改变（见 docs/contract/SHOT-UNIT-MAP.md §4）。ShotExecutionReceipt 必须携带与生成时一致的 shot_map_revision。"
+    },
+    "shot_set_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "本映射所覆盖的 ShotPackage 的 shot_set_hash。映射与 shot 包一一对应，跨 shot_set_hash 的映射非法。"
+    },
+    "source_project": {
+      "type": "object",
+      "required": ["toonflow_project_id", "film_project_id"],
+      "additionalProperties": false,
+      "properties": {
+        "toonflow_project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "film_project_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target_pipeline_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "目标管线键+版本。handoff 唯一性键第三部分（[R] L710）。"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "description": "GenerationUnit 列表。unit_id 为稳定标识；unit_key 为 T5 Run 内节点键（对齐 ExecutionAttempt.node_key）。",
+      "items": {
+        "$ref": "#/definitions/unit"
+      }
+    },
+    "shot_index": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Shot 侧的稳定索引：由 shot_id 反查它落在哪些 unit。**双向可核对** —— 任一 shot_id 在 shot_index 中恰好出现一次。",
+      "items": {
+        "$ref": "#/definitions/shot_index_entry"
+      }
+    }
+  },
+  "definitions": {
+    "unit": {
+      "type": "object",
+      "required": ["unit_id", "unit_key", "shot_ids", "ordinal"],
+      "additionalProperties": false,
+      "description": "一个 GenerationUnit。**可聚合多个 Shot**（不强制一对一，[R] L634）。",
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "GenerationUnit 的稳定标识。跨 shot_map_revision **必须保持稳定**，除非该 unit 的镜头集合真的改变（见 docs/contract/SHOT-UNIT-MAP.md §3.2）。"
+        },
+        "unit_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,15}$",
+          "description": "T5 Run 内的节点键。口径对齐平台 ExecutionAttempt.node_key（max_length=16）。"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "单元在时间线上的顺序。"
+        },
+        "shot_ids": {
+          "type": "array",
+          "minItems": 1,
+          "description": "本 unit 聚合的 shot_id 列表。**minItems=1** —— 空 unit 是无意义的，禁止。顺序即时间线顺序。"
+        },
+        "aggregation": {
+          "type": "string",
+          "enum": ["one_to_one", "one_to_many", "many_to_one"],
+          "description": "聚合类型标记。one_to_many = 一个 Shot 被拆成多个 unit；many_to_one = 多个 Shot 合成一个 unit；one_to_one = 直连。**显式声明**是为了让『拆分』与『聚合』在回执侧可区分 —— [R] L701 第 1 项要求明确这些规则。"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "单元总时长（秒）。由所含 shot 的 duration 聚合而来（求和或按拆分比例分配）。"
+        },
+        "content_map": {
+          "type": "object",
+          "description": "content_map 槽位 → 内容抽象的映射。**O2 产出**（[R] L634）。content_map 的合法生成方式（[R] L704）是待验证项 —— 本 schema 只要求结构合法，不校验语义正确性。"
+        },
+        "reference_bindings": {
+          "type": "array",
+          "description": "单元级 reference_bindings。**O3 产出**（[R] L634）。允许为空数组（不虚构『每镜必须有图』，[R] L705）。",
+          "items": {
+            "type": "object",
+            "required": ["slot", "asset_id"],
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 1
+              },
+              "asset_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "asset_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "scope": {
+                "type": "string",
+                "enum": ["unit", "run"],
+                "description": "绑定作用域。run 级 = Run 级 reference_bindings（R3 产出），unit 级 = 单元级（[R] L704 要求明确两者的合法生成方式）。"
+              }
+            }
+          }
+        },
+        "source_mode": {
+          "type": "string",
+          "enum": ["original", "remake"],
+          "description": "单元级来源模式，必须与包级一致（fail-closed 不变量）。"
+        }
+      }
+    },
+    "shot_index_entry": {
+      "type": "object",
+      "required": ["shot_id", "unit_id"],
+      "additionalProperties": false,
+      "description": "Shot → Unit 的反向索引项。**一个 shot_id 恰好对应一个 unit_id** —— 一对多的『拆分』由一个 shot 出现在多个 unit 的 shot_ids[] 里体现，而索引项本身按 (shot_id, unit_id) 唯一登记，允许同一 shot_id 多条不同 unit_id 的索引项。",
+      "properties": {
+        "shot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ordinal_in_unit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "该 shot 在 unit 内的位置（拆分场景下同一 shot 可能占多个位置）。"
+        }
+      }
+    }
+  }
+}

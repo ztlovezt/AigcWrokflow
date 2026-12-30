@@ -1,0 +1,15 @@
+{
+  "name": "t5probe",
+  "displayName": "T5 探针团队",
+  "description": "用于 A2A 端到端连通性探测的最小团队：只回一句话，不做任何创作动作。",
+  "version": "1.0.0",
+  "author": "主控",
+  "github": "",
+  "entry": "prober",
+  "members": {
+    "prober": {
+      "description": "连通性探针成员：收到任何文本都只回一段固定说明。",
+      "instructions": "members/prober.md"
+    }
+  }
+}

@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 短视频流水线 · 工作台（N-05a）</title>
+<style>
+  :root{
+    --bg:#f6f6f4; --card:#ffffff; --line:#e4e2dc; --text:#26241f; --muted:#6f6c64;
+    --blue:#185FA5; --blue-bg:#E6F1FB;
+    --green:#0F6E56; --green-bg:#E1F5EE;
+    --amber:#854F0B; --amber-bg:#FAEEDA;
+    --pink:#993556; --pink-bg:#FBEAF0;
+    --red:#993C1D; --red-bg:#FAECE7;
+    --darkred:#7a1f1f; --darkred-bg:#f7e3e3;
+    --orange:#B45309; --orange-bg:#FEF0DC;
+    --gray:#5F5E5A; --gray-bg:#F1EFE8;
+    --purple:#534AB7; --purple-bg:#EEEDFE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+  .topbar{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;
+    padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  .topbar .brand{font-weight:700;font-size:15px;white-space:nowrap}
+  .topbar .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;
+    border-radius:14px;font-size:13px;border:1px solid var(--line);background:var(--bg);cursor:default;white-space:nowrap}
+  .topbar .badge b{font-weight:600}
+  .topbar .spacer{flex:1}
+  .topbar .mode{font-size:12px;color:var(--muted);white-space:nowrap}
+  .offline{display:none;margin:12px 20px 0;padding:8px 14px;border-radius:8px;
+    background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber);font-size:13px}
+  .offline.show{display:block}
+  .container{max-width:1180px;margin:16px auto;padding:0 20px 60px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 .sub{font-size:12px;color:var(--muted);font-weight:400}
+  .muted{color:var(--muted);font-size:12px}
+  .st{display:inline-block;padding:1px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+  .st-PENDING{background:var(--gray-bg);color:var(--gray)}
+  .st-RUNNING{background:var(--blue-bg);color:var(--blue);animation:pulse 1.6s infinite}
+  .st-BLOCKED{background:var(--amber-bg);color:var(--amber)}
+  .st-AWAIT_HUMAN{background:var(--pink-bg);color:var(--pink)}
+  .st-COOLDOWN{background:var(--orange-bg);color:var(--orange)}
+  .st-QUARANTINED{background:var(--darkred-bg);color:var(--darkred)}
+  .st-FAILED{background:var(--red-bg);color:var(--red)}
+  .st-DONE{background:var(--green-bg);color:var(--green)}
+  .st-GATE_REVIEW{background:var(--purple-bg);color:var(--purple)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+  /* ---- 任务卡 ---- */
+  .tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px}
+  .tcard{border:1px solid var(--line);border-radius:9px;padding:13px 14px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+  .tcard.ready{border-color:#bcd8ef;background:var(--blue-bg)}
+  .tcard.pending{opacity:.92}
+  .tcard .thead{display:flex;align-items:center;gap:8px}
+  .tcard .tkey{font-weight:800;font-size:15px;color:var(--blue)}
+  .tcard.pending .tkey{color:var(--gray)}
+  .tcard .tname{font-weight:600}
+  .tcard .tdesc{font-size:12px;color:var(--muted);min-height:32px}
+  .quota{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .qbar{flex:1;min-width:70px;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+  .qbar i{display:block;height:100%;background:var(--green)}
+  .qbar.low i{background:var(--amber)} .qbar.out i{background:var(--red)}
+  .tcard .qnums{font-size:12px;color:var(--muted);white-space:nowrap}
+  .tcard .qreset{font-size:11px;color:var(--muted)}
+  .pill{font-size:11px;padding:1px 8px;border-radius:10px;background:var(--green-bg);color:var(--green);font-weight:600}
+  .pill.pending{background:var(--gray-bg);color:var(--gray)}
+
+  /* ---- Run / 业务节点 ---- */
+  .run{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+  /* R24：从弹窗跳转过来时高亮目标 Run */
+  .run.hl{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+  @keyframes hlflash{0%{background:var(--blue-bg)}100%{background:transparent}}
+  .run.hl{animation:hlflash 1.6s ease-out}
+  .run-head{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;flex-wrap:wrap}
+  .run-head .title{font-weight:600}
+  .run-head .params{font-size:12px;color:var(--muted)}
+  .run-head .toggle{margin-left:auto;color:var(--muted);font-size:12px}
+  .timeline{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .node{min-width:186px;max-width:250px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+  .node:hover{border-color:var(--blue);background:var(--blue-bg)}
+  .node.blocked{border-color:var(--amber);background:var(--amber-bg)}
+  .node .nrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .node .bizname{font-weight:700;font-size:12px}
+  .node .stage{font-size:10px;padding:0 6px;border-radius:8px;background:var(--purple-bg);color:var(--purple);font-weight:600}
+  .node .tech{font-size:10px;color:var(--muted);font-family:Consolas,monospace}
+  .node .summary{font-size:11px;color:var(--muted);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .node .reason{font-size:11px;color:var(--amber);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .node .adapter{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:1px 8px;
+    border-radius:9px;font-size:10.5px;background:var(--gray-bg);color:var(--gray);
+    border:1px dashed #c9c7c0;cursor:help;max-width:100%}
+  .node .adapter .arole{color:var(--blue);font-weight:600;margin-left:2px}
+  /* ---- R24：产物附件（可点击链接 + 状态提示）---- */
+  .arts{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px}
+  .art{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:2px 0;font-size:11px;line-height:1.5}
+  .art .atype{flex:none;padding:0 6px;border-radius:8px;font-size:10px;font-weight:600;
+    background:var(--purple-bg);color:var(--purple)}
+  .art .atype.contents{background:var(--blue-bg);color:var(--blue)}
+  .art .atype.comments{background:var(--green-bg);color:var(--green)}
+  .art .atype.derived{background:var(--amber-bg);color:var(--amber)}
+  .art a{color:var(--blue);text-decoration:none;border-bottom:1px dashed var(--blue);
+    word-break:break-all;overflow-wrap:anywhere}
+  .art a:hover{background:var(--blue-bg);border-bottom-style:solid}
+  .art .ameta{color:var(--muted);white-space:nowrap}
+  .art .abad{color:var(--red);font-style:normal}
+  .art .abad .atype{background:var(--red-bg);color:var(--red)}
+  .art-more{margin-top:3px;font-size:11px}
+  .art-more a{color:var(--blue);text-decoration:none;border-bottom:1px dashed var(--blue)}
+  .art-more a:hover{background:var(--blue-bg)}
+  /* R25：产物附件标题行（中文名 + ? 说明 + 产物分析按钮） */
+  .arthead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .arthead h4{font-size:12px;margin:0}
+  .arthead .spacer{flex:1}
+  .help{position:relative;display:inline-flex;align-items:center;justify-content:center;
+    width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:var(--muted);font-size:10.5px;font-weight:700;cursor:help;flex:none;
+    line-height:1;user-select:none}
+  .help:hover,.help:focus{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+  .help .tip{display:none;position:absolute;left:-8px;bottom:150%;
+    z-index:40;width:min(320px,76vw);padding:9px 11px;border-radius:8px;
+    background:#26241f;color:#f2f0ea;font-size:11.5px;font-weight:400;line-height:1.6;
+    text-align:left;white-space:normal;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:auto}
+  .help .tip::after{content:"";position:absolute;left:18px;top:100%;
+    border:6px solid transparent;border-top-color:#26241f}
+  .help:hover .tip,.help:focus .tip,.help:focus-within .tip{display:block}
+  .help .tip b{color:#fff;font-weight:700}
+  .help .tip .trow{padding:3px 0;border-top:1px solid rgba(255,255,255,.14)}
+  .help .tip .trow:first-child{border-top:none;padding-top:0}
+  .help .tip .tk{color:#9ecbff;font-weight:700}
+  /* 附件行整体在窄屏下允许换行，文件名不被截断 */
+  @media (max-width:560px){
+    .container{padding:0 12px 48px}
+    /* 顶栏在窄屏允许换行，否则整页出现横向滚动（附件链接随之不可用） */
+    .topbar{flex-wrap:wrap;gap:8px;padding:9px 12px}
+    .topbar .mode{width:100%}
+    .node{min-width:0;max-width:none;width:100%}
+    .timeline{gap:6px}
+    .run{padding:10px 11px}
+    .art{gap:4px}
+    .art .ameta{white-space:normal}
+    /* 窄屏没有 hover：? 改成「点一下弹出底部说明层」，避免右侧越界 */
+    .help .tip{position:fixed;left:10px;right:10px;bottom:10px;top:auto;width:auto;
+      transform:none;max-height:46vh;overflow:auto;font-size:12.5px}
+    .help .tip::after{display:none}
+  }
+  /* 任务卡触发按钮 */
+  .tcard .tbtn{margin-top:auto;padding:5px 0;text-align:center;border-radius:7px;font-size:13px;
+    font-weight:600;cursor:pointer;border:1px solid var(--blue);color:#fff;background:var(--blue)}
+  .tcard .tbtn:hover{background:#134a82}
+  .tcard .tbtn.disabled{background:var(--gray-bg);color:var(--gray);border-color:var(--line);cursor:not-allowed}
+  /* 触发流弹层 */
+  .flow{display:flex;flex-direction:column;gap:0}
+  .flow .fstep{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .flow .fstep:last-child{border-bottom:none}
+  .flow .fnum{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:700;background:var(--gray-bg);color:var(--gray)}
+  .flow .fstep.cur .fnum{background:var(--blue);color:#fff}
+  .flow .fstep.done .fnum{background:var(--green);color:#fff}
+  .flow .ftitle{font-weight:600}
+  .flow .fdesc{font-size:12px;color:var(--muted)}
+  .flow .faction{margin-top:8px}
+  .flow input,.flow textarea,.flow select{width:100%;padding:6px 9px;border:1px solid var(--line);
+    border-radius:6px;font-size:13px;font-family:inherit;margin:3px 0}
+  .flow .ferr{color:var(--red);font-size:12px;margin-top:4px;min-height:16px}
+  .flow .fok{color:var(--green);font-size:12px;margin-top:4px}
+  .btn{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;cursor:pointer;
+    border:1px solid var(--blue);color:var(--blue);background:#fff}
+  .btn:hover{background:var(--blue-bg)}
+  .btn.sm{padding:1px 8px;font-size:11px}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.primary:hover{background:#134a82}
+  .btn.primary:disabled{background:var(--gray-bg);color:var(--gray);border-color:var(--line);cursor:not-allowed}
+  .btn.ghost{border-color:var(--line);color:var(--muted)}
+
+  /* ---- 浏览器修复卡 ---- */
+  .fixcard .steps{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .fixcard .step{display:flex;gap:10px;align-items:flex-start}
+  .fixcard .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .fixcard code{display:block;margin-top:6px;padding:8px 10px;background:#26241f;color:#e8e6e1;
+    border-radius:6px;font-size:12px;word-break:break-all;user-select:all}
+  .fixcard .probe-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ok-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .ok-dot.ok{background:var(--green)} .ok-dot.err{background:var(--red)} .ok-dot.unk{background:var(--gray)}
+  .empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+  .foot{text-align:center;color:var(--muted);font-size:12px}
+
+  /* ---- 弹层 ---- */
+  .modal{position:fixed;inset:0;background:rgba(20,18,14,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal.show{display:flex}
+  .modal .box{background:var(--card);border-radius:12px;max-width:720px;width:100%;max-height:84vh;overflow:auto;padding:20px 22px}
+  .modal .box h3{font-size:16px;margin-bottom:4px}
+  .modal .box .close{float:right;cursor:pointer;color:var(--muted);font-size:20px;line-height:1}
+  .modal pre{background:var(--gray-bg);padding:12px;border-radius:8px;font-size:12px;overflow:auto;
+    white-space:pre-wrap;word-break:break-all;margin-top:8px}
+  .modal dl{display:grid;grid-template-columns:104px 1fr;gap:6px 12px;font-size:13px;margin-top:12px}
+  .modal dt{color:var(--muted)}
+  .modal dd{word-break:break-all}
+  .modal .sec{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  .modal .sec h4{font-size:13px;margin-bottom:8px;color:var(--blue)}
+  .cmdline{display:block;padding:7px 10px;background:#26241f;color:#e8e6e1;border-radius:6px;
+    font-size:12px;word-break:break-all;margin:4px 0;user-select:all}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">流水线工作台</span>
+  <span class="badge" id="b-inbox">🔔 待办 <b>–</b></span>
+  <span class="badge" id="b-browser">🌐 浏览器 <b>–</b></span>
+  <span class="badge">💰 本月预算 <b>¥0/2000</b></span>
+  <span class="spacer"></span>
+  <span class="mode" id="mode-tag"></span>
+</div>
+
+<div class="offline" id="offline-bar">⚠️ 后端不可达——已进入离线兜底（§7.5-⑤）。页面保持最后一份数据，恢复后自动续跑。</div>
+
+<div class="container">
+
+  <div class="card" id="task-card">
+    <h2>采集任务 <span class="sub">T1–T4 · 用户视角的任务语言，不显示工程节点编号</span></h2>
+    <div class="tasks" id="tasks"><div class="empty">加载中…</div></div>
+  </div>
+
+  <div class="card" id="stage-card">
+    <h2>阶段进度 <span class="sub">P0–P6 · 实况聚合（替代原静态文案）</span></h2>
+    <div id="stage-bar">加载中…</div>
+  </div>
+
+  <div class="card" id="review-card">
+    <h2>N4.5 批次报告 <span class="sub">只读回看 · 三档决议流 M2（B-2/B-3）接入 · 数据源 output/review</span></h2>
+    <div id="review-reports"><div class="empty">加载中…</div></div>
+  </div>
+
+  <div class="card fixcard" id="browser-card">
+    <h2>浏览器调试通道 <span class="sub">start_debug_browser 三态探测 + 登录态预检</span></h2>
+    <div class="probe-line" id="browser-line">探测中…</div>
+    <div class="steps" id="browser-steps" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h2>Run 列表 <span class="sub">5 秒轮询 · 节点显示业务步骤名 · 点击节点看详情</span></h2>
+    <div id="runs"><div class="empty">加载中…</div></div>
+  </div>
+
+  <div class="foot">N-05a · 单 HTML + fetch 轮询 · 不上 Vue3/Vite/WS（方案 §7 完整版属 M2–M4）</div>
+</div>
+
+<!-- 节点详情弹层 -->
+<div class="modal" id="modal">
+  <div class="box">
+    <span class="close" id="modal-close">×</span>
+    <h3 id="m-title">节点详情</h3>
+    <div class="muted" id="m-sub"></div>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<script>
+/* ============ 数据层：API 或 mock；失败进入离线兜底并保留最后一份数据 ============ */
+const API = "/api";
+const qs = new URLSearchParams(location.search);
+const MOCK = qs.get("mock") === "1";
+const state = {offline:false, closedRuns:new Set(), firstLoad:true, labels:{nodes:{}}, tasks:[], highlightRun:null, analyzing:new Set()};
+
+const MOCK_DATA = {
+  inbox:{"待审核":[],"待修复":[{"kind":"待修复","run_id":2,"node_key":"N3","reason_code":"interval_24h",
+    "reason_text":"与上次任务（T1-W1-02）同日，间隔 <24h（本周已用 1/3 次）","cooldown_remaining_sec":0,
+    "updated_at":"2026-11-02T15:00:00+08:00"}],"可复跑":[],"阶段Gate":[],"total":1},
+  runs:[{"id":2,"stage":"P0","status":"RUNNING","current_node":"N3",
+    "params":{"platform":"douyin","mode":"detail","task_id":"T3-W45-01"},
+    "created_at":"2026-11-02T12:30:00+08:00","updated_at":"2026-11-02T15:00:00+08:00",
+    "artifacts":[],
+    "nodes":[
+      {"id":21,"node_key":"N0","status":"DONE","attended":false,"progress":{},
+       "biz":{"name":"台账预填登记","stage":"P0","desc":"跑之前先登记这次采集","step":"③",
+              "summary":"已完成","detail_url":"/api/tasks/21"}},
+      {"id":22,"node_key":"N3","status":"BLOCKED","attended":true,"progress":{},
+       "reason_code":"interval_24h","reason_text":"与上次任务同日，间隔 <24h（本周已用 1/3 次）",
+       "biz":{"name":"爆款评论深挖","stage":"P1","desc":"对单条爆款拉全部评论","step":"",
+              "summary":"interval_24h：与上次任务同日，间隔 <24h","detail_url":"/api/tasks/22"}},
+      {"id":23,"node_key":"N4","status":"PENDING","attended":false,"progress":{},
+       "biz":{"name":"产物登记入库","stage":"P0","desc":"把采集到的文件登记为可追溯的产物","step":"⑪",
+              "summary":"待执行","detail_url":"/api/tasks/23"}}]},
+   {"id":1,"stage":"P0","status":"DONE","current_node":"N4",
+    "params":{"platform":"douyin","mode":"search","task_id":"T1-W45-01"},
+    "created_at":"2026-11-02T12:37:00+08:00","updated_at":"2026-11-02T12:46:00+08:00",
+    "artifacts":[
+      {"id":1,"type":"contents","filename":"search_contents_2026-11-02.jsonl",
+       "path":"Skills/mediacrawler/data/douyin/jsonl/search_contents_2026-11-02.jsonl",
+       "line_count":67,"size_bytes":204800,"exists":true,
+       "download_url":"/api/artifacts/1/download","status":"ok"},
+      {"id":2,"type":"comments","filename":"search_comments_2026-11-02.jsonl",
+       "path":"Skills/mediacrawler/data/douyin/jsonl/search_comments_2026-11-02.jsonl",
+       "line_count":640,"size_bytes":655360,"exists":true,
+       "download_url":"/api/artifacts/2/download","status":"ok"}],
+    "nodes":[
+      {"id":11,"node_key":"N0","status":"DONE","attended":false,"progress":{},
+       "biz":{"name":"台账预填登记","stage":"P0","desc":"跑之前先登记这次采集","step":"③","summary":"已完成","detail_url":"/api/tasks/11"}},
+      {"id":12,"node_key":"N3","status":"DONE","attended":true,
+       "artifacts":[
+         {"id":1,"type":"contents","filename":"search_contents_2026-11-02.jsonl",
+          "path":"Skills/mediacrawler/data/douyin/jsonl/search_contents_2026-11-02.jsonl",
+          "line_count":67,"size_bytes":204800,"exists":true,
+          "download_url":"/api/artifacts/1/download","status":"ok"},
+         {"id":2,"type":"comments","filename":"search_comments_2026-11-02.jsonl",
+          "path":"Skills/mediacrawler/data/douyin/jsonl/search_comments_2026-11-02.jsonl",
+          "line_count":640,"size_bytes":655360,"exists":true,
+          "download_url":"/api/artifacts/2/download","status":"ok"}],
+       "progress":{"plan":[{"cmd":"uv run main.py --platform dy ..."}],"preflight":[{"cmd":"python scripts/lib/start_debug_browser.py --check"}],
+                   "hint":"半托管：请在自己终端按顺序执行（先 preflight 再采集）；完成后 POST collect 收产物"},
+       "biz":{"name":"关键词扫榜采集","stage":"P0","desc":"按关键词批量捞内容与评论","step":"④",
+              "summary":"已生成 1 条采集命令（另有 1 步前置）","detail_url":"/api/tasks/12"}},
+      {"id":13,"node_key":"N4","status":"DONE","attended":false,"progress":{},
+       "biz":{"name":"产物登记入库","stage":"P0","desc":"把采集到的文件登记为可追溯的产物","step":"⑪","summary":"已完成","detail_url":"/api/tasks/13"}}]}],
+  browser:{"state":"cdp_error","cdp_ok":false,"login_ok":null,"browser":null,"douyin_page":null,
+    "detail":"9222 无监听",
+    "fix_command":"chrome --remote-debugging-port=9222 --user-data-dir=\"C:\\AI\\chrome-debug\""},
+  preflight:{ok:false,blocking:true,code:"browser_down",text:"调试浏览器不可用（9222 无监听）",
+    login_state:"unknown",persisted:false,
+    steps:[{"n":1,"title":"启动调试浏览器","cmd":"chrome --remote-debugging-port=9222 --user-data-dir=\"C:\\AI\\chrome-debug\"",
+            "hint":"在独立终端执行（不要关闭窗口）；启动后登录态会持久化，下次免扫码"},
+           {"n":2,"title":"扫码登录抖音精选页","cmd":"","hint":"用小号扫码（主力号永不登录采集端）"},
+           {"n":3,"title":"重新探测","cmd":"python scripts/lib/start_debug_browser.py --check","hint":"确认三态变为 ok / 登录态就绪"}]},
+  taskTemplates:{tasks:[
+    {key:"T1",name:"关键词扫榜",desc:"按关键词批量找内容——摸清赛道里谁在做、什么题材跑得好",
+     platform:"douyin",mode:"search",status:"ready",status_text:"已实测可用",stage:"P0",
+     quota:{platform:"douyin",weekly_used:1,weekly_max:3,remaining:2,reset_at:"2026-11-09T00:00:00+08:00"}},
+    {key:"T2",name:"对标账号全量",desc:"把对标账号近 90 天作品全量拉下来——补粉丝数与更新频次",
+     platform:"douyin",mode:"creator",status:"pending",status_text:"业务已实测·接入中",stage:"P1",
+     biz_tested:{runs:2,items:402},
+     status_detail:"业务已实测 2 次（scripts 侧，共 402 条）· 平台变体随 M2/M3 适配器接入后开放",
+     quota:{platform:"douyin",weekly_used:1,weekly_max:3,remaining:2,reset_at:"2026-11-09T00:00:00+08:00"}},
+    {key:"T3",name:"爆款评论深挖",desc:"对单条爆款拉全部评论——挖痛点原声与付费意向",
+     platform:"douyin",mode:"detail",status:"ready",status_text:"已实测可用",stage:"P1",
+     quota:{platform:"douyin",weekly_used:1,weekly_max:3,remaining:2,reset_at:"2026-11-09T00:00:00+08:00"}},
+    {key:"T4",name:"图文长尾试探",desc:"小红书图文赛道试探——3 词起步，风控不过则降级人工抽样",
+     platform:"xhs",mode:"search",status:"pending",status_text:"业务已实测·接入中",stage:"P1",
+     biz_tested:{runs:1,items:60},
+     status_detail:"业务已实测 1 次（scripts 侧，共 60 条）· 平台变体随 M2/M3 适配器接入后开放",
+     quota:{platform:"xhs",weekly_used:1,weekly_max:3,remaining:2,reset_at:"2026-11-09T00:00:00+08:00"}}]},
+  stageProgress:{source:"live",generated_at:"2026-11-05T12:00:00+08:00",stages:[
+    {stage:"P0",name:"准备",status:"DONE",fact:"对标池 234/30 ✅ · T1 search 累计 335 条 ✅"},
+    {stage:"P1",name:"对标",status:"IN_PROGRESS",fact:"A-1 creator 补采 2 轮/402 作品 ✅ · A-2 xhs 首轮 60 条 ✅ · A-5 批次报告 5 份（最新 P1-batch-1104，290 条）· 结论 4 条"},
+    {stage:"P2",name:"定位",status:"PENDING",fact:"—"},
+    {stage:"P3",name:"起量",status:"PENDING",fact:"—"},
+    {stage:"P4",name:"迭代",status:"PENDING",fact:"—"},
+    {stage:"P5",name:"转化",status:"PENDING",fact:"—"},
+    {stage:"P6",name:"收口",status:"PENDING",fact:"—"}]},
+  reviewReports:{readonly:true,note:"只读回看 · 三档决议流 M2（B-2/B-3）接入",reports:[
+    {batch:"P1-batch-1104",n_contents:290,n_comments:2810,hit_count:95,potential_count:35,
+     generated_at:"2026-11-04T22:09:47",mode:"llm",model:"MiniMax-M3.1-Flash-Preview",findings_count:4}]},
+  analyzeStatus:{running:false,phase:"done",batch:"T1-W45-01",mode:"llm",
+    model:"MiniMax-M3.1-Flash-Preview",elapsed_sec:31,findings_count:4,
+    headline:"头部效果已跑出来，值得继续验证改编方向",
+    validation:{verified:4,unverified:0,error:0},
+    report_url:"/api/review/reports/T1-W45-01/download",error:""},
+  labels:{nodes:{}}
+};
+
+let lastGood = {};
+async function get(path, mockKey){
+  if (MOCK) return MOCK_DATA[mockKey];
+  try{
+    const r = await fetch(API + path, {cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    lastGood[mockKey] = d; setOffline(false); return d;
+  }catch(e){ setOffline(true); return lastGood[mockKey] || null; }
+}
+function setOffline(v){
+  state.offline = v;
+  document.getElementById("offline-bar").classList.toggle("show", v && !MOCK);
+}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtT = s => { if(!s) return "–"; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("zh-CN",{hour12:false}); };
+
+/* ============ 任务 1：业务节点命名（去掉 N0–N8 编号，保留阶段归属）============ */
+function bizOf(n){
+  const b = n.biz || {};
+  const fb = state.labels.nodes[n.node_key] || {};
+  return {
+    name: b.name || fb.name || n.node_key,
+    stage: b.stage || fb.stage || "—",
+    desc: b.desc || fb.desc || "",
+    step: b.step || fb.step || "",
+    technical_id: n.node_key,
+    summary: b.summary || fb.summary || "",
+    adapter: b.adapter || null
+  };
+}
+function renderNode(n){
+  const b = bizOf(n);
+  const prog = n.progress && n.progress.done != null
+    ? `<div class="summary">${n.progress.done}/${n.progress.total ?? "?"} ${n.progress.unit||""}</div>` : "";
+  const reason = n.reason_code ? `<div class="reason" title="${esc(n.reason_text)}">${esc(n.reason_code)}</div>` : "";
+  // 适配器：职责一句话提示（任务 1——「这个节点由谁干活」）
+  const ad = b.adapter || {};
+  const adapterChip = ad.name
+    ? `<div class="adapter" title="${esc(ad.role||"")}：${esc(ad.desc||"")}">⚙ ${esc(ad.name)}<span class="arole">${esc(ad.role||"")}</span></div>` : "";
+  return `<div class="node ${n.status==="BLOCKED"?"blocked":""}" data-task="${n.id}">
+    <div class="nrow">
+      <span class="bizname">${esc(b.name)}</span>
+      <span class="stage">${esc(b.stage)}</span>
+      <span class="st st-${n.status}">${n.status}</span>
+    </div>
+    <div class="nrow" style="margin-top:4px">
+      <span class="tech">${esc(b.technical_id)}</span>
+      <span class="muted">${esc(b.desc).slice(0,22)}</span>
+    </div>
+    ${adapterChip}
+    ${prog}${reason}
+    <div class="summary" title="${esc(b.summary)}">${esc(b.summary)}</div>
+    <div class="muted" style="margin-top:4px;font-size:11px">${fmtT(n.started_at)} → ${fmtT(n.finished_at)}</div>
+  </div>`;
+}
+
+/* ============ R24：产物附件（可点击链接 + 失效提示） ============ */
+
+/* 附件条目：文件名是可点击的下载链接；文件已不在磁盘时降级为明确的失效提示（不渲染死链）
+   R25：类型显示中文名（contents → 视频内容表 / comments → 评论数据表） */
+function renderArtifactLine(a){
+  const type = esc(a.type || "file");
+  const label = esc(a.type_label || a.type || "附件");   // 中文名，回落工程名
+  const meta = [];
+  if(a.line_count != null) meta.push(esc(a.line_count) + " 行");
+  if(a.size_bytes != null) meta.push(fmtSize(a.size_bytes));
+  const metaHtml = meta.length ? `<span class="ameta">${meta.join(" · ")}</span>` : "";
+  const tech = `<span class="ameta" title="工程字段名：${type}">${type}</span>`;
+  // exists=false → 附件失效：给出状态说明而不是一个点了没反应的链接
+  if(a.exists === false){
+    return `<div class="art">
+      <span class="atype ${type}">${label}</span>
+      <span class="abad" title="文件已不在磁盘（可能被清理或移动）">附件已失效</span>
+      <span class="ameta">${esc(a.filename||"")}</span>
+    </div>`;
+  }
+  return `<div class="art">
+    <span class="atype ${type}" title="${esc(a.type_desc||"")}">${label}</span>
+    <a href="${esc(a.download_url||"#")}" download title="下载 ${esc(a.filename||"")}">${esc(a.filename||a.path||"附件")}</a>
+    ${metaHtml}${tech}
+  </div>`;
+}
+
+/* 「?」图标：悬停展示本次 Run 两份附件的功能说明（内容来自后端 type_desc，不硬编码） */
+function renderArtifactHelp(arts){
+  const seen = {};
+  const rows = [];
+  (arts || []).forEach(a=>{
+    if(seen[a.type]) return;
+    seen[a.type] = 1;
+    if(!a.type_desc) return;
+    rows.push(`<div class="trow"><span class="tk">${esc(a.type_label||a.type)}</span>（${esc(a.type)}）<br>${esc(a.type_desc)}</div>`);
+  });
+  if(!rows.length) return "";
+  return `<span class="help" tabindex="0" role="button" aria-label="查看附件说明">?
+    <span class="tip"><b>这两份文件是什么</b>${rows.join("")}
+      <div class="trow" style="opacity:.75">N4.5「产物分析」正是以这两份 jsonl 为输入。</div>
+    </span></span>`;
+}
+
+/* 一组附件（节点卡 / 节点详情 / Run 列表共用同一渲染口径） */
+function renderArtifacts(list, opts){
+  const arts = list || [];
+  if(!arts.length) return "";
+  const o = opts || {};
+  const max = o.max || 0;                 // 0 = 不限
+  const shown = max > 0 ? arts.slice(0, max) : arts;
+  const rest = arts.length - shown.length;
+  let html = `<div class="arts">` + shown.map(renderArtifactLine).join("");
+  if(rest > 0){
+    html += `<div class="art-more">还有 ${rest} 份 · <a href="#" data-more-art="${o.owner||""}">展开全部</a></div>`;
+  }
+  return html + `</div>`;
+}
+
+/* 字节数 → 人类可读 */
+function fmtSize(b){
+  if(b == null) return "";
+  if(b < 1024) return b + " B";
+  if(b < 1024*1024) return (b/1024).toFixed(1) + " KB";
+  return (b/1024/1024).toFixed(1) + " MB";
+}
+
+/* ============ 任务 3：T1–T4 任务卡 + 频次余量 ============ */
+function renderTasks(){
+  const box = document.getElementById("tasks");
+  const list = state.tasks;
+  if(!list.length){ box.innerHTML = `<div class="empty">暂无任务卡</div>`; return; }
+  box.innerHTML = list.map(t=>{
+    const q = t.quota || {};
+    const used = q.weekly_used ?? 0, max = q.weekly_max ?? 3;
+    const rem = q.remaining ?? (max-used);
+    const pct = max ? Math.round(used/max*100) : 0;
+    const cls = rem<=0 ? "out" : rem<=1 ? "low" : "";
+    const pend = t.status !== "ready";
+    return `<div class="tcard ${pend?"pending":"ready"}">
+      <div class="thead">
+        <span class="tkey">${esc(t.key)}</span>
+        <span class="tname">${esc(t.name)}</span>
+        <span style="margin-left:auto"><span class="pill ${pend?"pending":""}">${esc(t.status_text)}</span></span>
+      </div>
+      <div class="tdesc">${esc(t.desc)}</div>
+      <div class="quota">
+        <span class="qnums">本周 ${used}/${max}</span>
+        <span class="qbar ${cls}"><i style="width:${pct}%"></i></span>
+        <span class="qnums">剩 ${rem}</span>
+      </div>
+      <div class="qreset">平台 ${esc(q.platform||t.platform)} · ${esc(t.stage||"")} · 重置 ${esc((q.reset_at||"").slice(0,10))}</div>
+      ${pend
+        ? `<div class="tbtn disabled" title="${esc(t.status_detail || "平台接入后开放")}">${esc(t.status_text || "暂不可用")}</div>
+           ${t.status_detail ? `<div class="qreset" style="color:var(--amber)" title="${esc(t.status_detail)}">⚠️ ${esc(t.status_detail)}</div>` : ""}`
+        : `<div class="tbtn" data-trigger="${esc(t.key)}" title="确认后触发 ${esc(t.key)} 业务工作流">▶ 发起${esc(t.name)}</div>`}
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".tbtn[data-trigger]").forEach(b=>b.onclick=()=>openTrigger(b.dataset.trigger));
+}
+
+/* ============ 任务 2：浏览器通道 + 三步修复 ============ */
+async function renderBrowser(){
+  const [p, pre] = await Promise.all([get("/browser/state","browser"), get("/browser/preflight","preflight")]);
+  const b = document.querySelector("#b-browser b");
+  const line = document.getElementById("browser-line");
+  const steps = document.getElementById("browser-steps");
+  if(!p){ b.textContent="未知"; line.textContent="探测失败（离线）"; return; }
+  const label = p.state==="ok" ? "✅ 已连接" : p.state==="cdp_error" ? "⚠️ CDP 异常" : "⛔ 未启动";
+  b.textContent = label + (p.state==="ok" && p.login_ok===false ? "（未登录）" : "");
+  const dot = p.state==="ok" ? "ok" : p.state==="no_listen" ? "unk" : "err";
+  const ls = pre ? (pre.login_state==="logged_in"?"已登录":pre.login_state==="expired"?"登录态失效":"未校验") : "未校验";
+  line.innerHTML =
+    `<span><span class="ok-dot ${dot}"></span>状态：<b>${p.state}</b></span>`+
+    `<span>CDP：${p.cdp_ok?"通":"不通"}</span>`+
+    `<span>登录态：${ls}</span>`+
+    `<span class="muted">${esc(p.detail||"")}</span>`+
+    (pre && pre.persisted ? `<span class="muted">· 曾扫过码</span>` : "");
+  // 三步修复：优先用预检返回的步骤（带 login_expired 的差异化引导）
+  const s = (pre && pre.steps && pre.steps.length) ? pre.steps : [];
+  if(s.length && (!pre || pre.blocking || p.state!=="ok" || p.login_ok===false)){
+    steps.innerHTML = s.map(x=>`<div class="step"><span class="num">${x.n}</span><div>
+      <b>${esc(x.title)}</b>${x.cmd?`<code>${esc(x.cmd)}</code>`:""}
+      <div class="muted">${esc(x.hint||"")}</div></div></div>`).join("")
+      + `<div class="step"><span class="num">✓</span><div><span class="btn" id="btn-reprobe">重新探测</span>
+         <span class="muted">　确认显示「登录态就绪」后再启动任务</span></div></div>`;
+    steps.style.display = "flex";
+  }else{ steps.style.display="none"; }
+  const rb = document.getElementById("btn-reprobe");
+  if(rb) rb.onclick = renderBrowser;
+}
+
+/* ============ Run 列表 ============ */
+const NODE_ORDER=["N0","N1","N2","N3","N4","N4.5","N5","N6","N7","N8","N9"];
+async function renderRuns(){
+  const runs = await get("/runs","runs");
+  const box = document.getElementById("runs");
+  if(!runs){ if(state.firstLoad) box.innerHTML=`<div class="empty">后端不可达，暂无数据</div>`; return; }
+  state.runs = runs;   // R23：供弹窗恢复（tryResumeRun）用——页面刷新后也能回到进行中的任务
+  if(!runs.length){ box.innerHTML=`<div class="empty">暂无 Run</div>`; return; }
+  box.innerHTML = runs.map(r=>{
+    // 默认展开（业务节点名是本页的主展示位，不能被轮询收起来）；
+    // 只有用户手动点过「收起」的 Run 才保持收起状态。
+    const open = !state.closedRuns.has(r.id);
+    const p = r.params||{};
+    const nodes = (r.nodes||[]).slice().sort((a,b)=>NODE_ORDER.indexOf(a.node_key)-NODE_ORDER.indexOf(b.node_key));
+    const blocked = nodes.filter(n=>n.status==="BLOCKED");
+    const arts = r.artifacts || [];
+    // R24：产物附件以 Run 维度集中展示在时间线下方——N3 与 N4 共享同一批产物，
+    // 若逐节点渲染会出现同一份附件重复两遍；集中一处既清晰又不冗余。
+    // R25：标题行加「?」功能说明 + 右侧「产物分析」按钮（N4.5 六段链路）
+    const artSec = arts.length ? `<div class="sec" style="margin-top:10px">
+        <div class="arthead">
+          <h4>产物附件（${arts.length}）</h4>
+          ${renderArtifactHelp(arts)}
+          <span class="spacer"></span>
+          <button class="btn sm" data-analyze="${r.id}"
+            ${state.analyzing.has(r.id) ? 'disabled title="分析进行中…"' : 'title="按 N4.5 既有逻辑分析这两份 jsonl：统计 → 两段式分析 → 报告 → 证据回查"'}>${state.analyzing.has(r.id) ? "分析中…" : "产物分析"}</button>
+        </div>
+        ${renderArtifacts(arts)}
+      </div>` : "";
+    const hl = state.highlightRun === r.id ? " hl" : "";
+    return `<div class="run${hl}" id="run-${r.id}">
+      <div class="run-head" data-run="${r.id}">
+        <span class="title">Run #${r.id} · ${esc(r.stage)}</span>
+        <span class="st st-${r.status}">${r.status}</span>
+        <span class="params">${esc(p.platform||"")} · ${esc(p.mode||"")}${p.task_id?" · "+esc(p.task_id):""}</span>
+        ${blocked.length?`<span class="st st-BLOCKED">${blocked.length} 个节点阻塞</span>`:""}
+        ${arts.length?`<span class="pill">📎 ${arts.length}</span>`:""}
+        <span class="toggle">${open?"▾ 收起":"▸ 展开"}</span>
+      </div>
+      <div class="timeline" data-tl="${r.id}" style="${open?"":"display:none"}">${nodes.map(renderNode).join("")}</div>
+      ${artSec}
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".run-head").forEach(h=>h.onclick=()=>{
+    const id=+h.dataset.run, tl=box.querySelector(`[data-tl="${id}"]`);
+    const show = tl.style.display==="none";
+    tl.style.display = show?"":"none";
+    h.querySelector(".toggle").textContent = show?"▾ 收起":"▸ 展开";
+    show?state.closedRuns.delete(id):state.closedRuns.add(id);
+  });
+  box.querySelectorAll(".node").forEach(nd=>nd.onclick=e=>{ e.stopPropagation(); openNode(nd.dataset.task); });
+  // R25：「产物分析」按钮（事件不冒泡到 Run 折叠头）
+  box.querySelectorAll("[data-analyze]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    startAnalyze(parseInt(b.dataset.analyze, 10), b);
+  });
+  state.firstLoad=false;
+}
+
+/* ============ 任务 2：点击节点看执行结果详情 ============ */
+async function openNode(taskId){
+  const m = document.getElementById("modal");
+  document.getElementById("m-title").textContent = "节点详情";
+  document.getElementById("m-sub").textContent = "加载中…";
+  document.getElementById("m-body").innerHTML = "";
+  m.classList.add("show");
+  let t;
+  if(MOCK){ t = (MOCK_DATA.runs.flatMap(r=>r.nodes)).find(x=>x.id==taskId); }
+  else{
+    try{ const r = await fetch(API+"/tasks/"+taskId,{cache:"no-store"}); t = await r.json(); }
+    catch(e){ t = null; }
+  }
+  if(!t){ document.getElementById("m-body").innerHTML = `<div class="empty">取不到节点详情</div>`; return; }
+  const b = bizOf(t);
+  document.getElementById("m-title").textContent = b.name;
+  document.getElementById("m-sub").innerHTML =
+    `${esc(b.stage)} 阶段 · 技术编号 <code>${esc(b.technical_id)}</code> · 状态 <span class="st st-${t.status}">${t.status}</span>`;
+  const p = t.progress || {};
+  let body = `<dl>
+    <dt>这一步做什么</dt><dd>${esc(b.desc||"—")}</dd>
+    <dt>图 B 对应</dt><dd>${esc(b.step||"—")}</dd>
+    <dt>适配器</dt><dd>${esc(t.adapter||"—")}</dd>
+    <dt>需本人值守</dt><dd>${t.attended?"是（人工闸门）":"否"}</dd>
+    <dt>开始</dt><dd>${fmtT(t.started_at)}</dd>
+    <dt>结束</dt><dd>${fmtT(t.finished_at)}</dd>
+    ${t.reason_code?`<dt>原因码</dt><dd><b>${esc(t.reason_code)}</b></dd>
+    <dt>出路</dt><dd>${esc(t.reason_text||"—")}</dd>`:""}
+    ${t.cooldown_remaining_sec?`<dt>冷却剩余</dt><dd>${t.cooldown_remaining_sec} 秒</dd>`:""}
+  </dl>`;
+  if(p.preflight && p.preflight.length){
+    body += `<div class="sec"><h4>前置脚本步骤（先跑它，再跑采集）</h4>` +
+      p.preflight.map(x=>`<div><b>${esc(x.title||"前置检查")}</b>
+        <span class="cmdline">${esc(x.cmd)}</span><div class="muted">${esc(x.hint||"")}</div></div>`).join("") + `</div>`;
+  }
+  if(p.plan && p.plan.length){
+    body += `<div class="sec"><h4>采集命令计划（半托管，需你在自己终端执行）</h4>` +
+      p.plan.map((x,i)=>`<div><b>命令 ${i+1}</b><span class="cmdline">${esc(x.cmd)}</span>
+        <div class="muted">工作目录：${esc(x.cwd||"")}　抖动：${esc(String(x.jitter_after_sec ?? 0))}s</div></div>`).join("") +
+      `<div class="muted" style="margin-top:8px">${esc(p.hint||"")}</div></div>`;
+  }
+  if(p.hint && !(p.plan||[]).length){
+    body += `<div class="sec"><h4>处理说明</h4><div>${esc(p.hint)}</div></div>`;
+  }
+  // R24：本节点产出的附件（节点级明细——RUN 列表里是 Run 级总表，两者层级不同不冗余）
+  const nodeArts = t.artifacts || [];
+  if(nodeArts.length){
+    body += `<div class="sec"><h4>产物附件（${nodeArts.length}）</h4>${renderArtifacts(nodeArts)}</div>`;
+  }
+  document.getElementById("m-body").innerHTML = body;
+}
+
+/* ============ R24：从弹窗跳到 RUN 列表并定位到目标 Run ============ */
+
+/* 关闭弹层 → 展开目标 Run → 滚动定位 → 高亮数秒 → 清除高亮标记
+   （RUN 列表每 5s 轮询重渲染，高亮态存在 state 里才能跨重绘存活） */
+function gotoRunInList(runId){
+  const m = document.getElementById("modal");
+  m.classList.remove("show");
+  if(typeof stopLoginPoll === "function") stopLoginPoll();
+  if(typeof stopCollectWatch === "function") stopCollectWatch();
+  state.highlightRun = runId;
+  // 目标 Run 若被收起，先展开——否则用户跳过去看到的是折叠行
+  state.closedRuns.delete(runId);
+  renderRuns().then(()=>{
+    const el = document.getElementById("run-" + runId);
+    if(el){
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      setTimeout(()=>{ if(state.highlightRun === runId) state.highlightRun = null; }, 4000);
+    }else{
+      state.highlightRun = null;
+    }
+  });
+}
+/* ============ R25：N4.5 产物分析（服务端执行六段链路，前端只报进度 + 给下载） ============ */
+
+let _analyzeTimer = null;
+
+function stopAnalyzeWatch(){
+  if(_analyzeTimer){ clearInterval(_analyzeTimer); _analyzeTimer = null; }
+}
+
+/* 点击「产物分析」：POST 发起 → 轮询进度 → 完成后弹窗 */
+async function startAnalyze(runId, btn){
+  const old = "产物分析";
+  btn.disabled = true;
+  btn.textContent = "分析中…";
+  const r = await post(`/runs/${runId}/analyze`, {mode:"llm"});
+  if(!r || r.blocked){
+    btn.disabled = false; btn.textContent = old;
+    alert("无法发起分析：" + ((r && (r.reason||r.reason_text||r.detail)) || "后端不可达"));
+    return;
+  }
+  state.analyzing.add(runId);
+  const batch = (r.status && r.status.batch) || r.batch || "";
+  watchAnalyze(runId, btn, old, batch);
+}
+
+function watchAnalyze(runId, btn, oldLabel, batch){
+  stopAnalyzeWatch();
+  const t0 = Date.now();
+  _analyzeTimer = setInterval(async ()=>{
+    const d = await get(`/runs/${runId}/analyze-status`, "analyzeStatus");
+    const secs = Math.round((Date.now() - t0) / 1000);
+    if(btn && document.body.contains(btn)){
+      btn.textContent = `分析中 ${secs}s…`;
+    }
+    if(!d) return;                                  // 后端不可达，下轮再试
+    if(d.running) return;
+    stopAnalyzeWatch();
+    state.analyzing.delete(runId);
+    // 5s 轮询会重绘 RUN 列表，手里这个 btn 可能已被替换——按 data 属性重新取一次
+    const cur = document.querySelector(`[data-analyze="${runId}"]`)
+              || (document.body.contains(btn) ? btn : null);
+    if(cur){
+      cur.disabled = false;
+      cur.textContent = oldLabel;
+    }
+    if(d.phase === "done"){
+      showAnalyzeResult(runId, d);
+      renderReports();                              // 新批次自动进「N4.5 批次报告」
+    }else if(d.phase === "failed"){
+      alert("分析失败：" + (d.error || "未知原因"));
+    }
+  }, 1500);
+}
+
+/* 分析完成 → 弹窗：一句话结论 + 结论条数 + 证据回查 + 报告下载链接 */
+function showAnalyzeResult(runId, d){
+  const v = d.validation || {};
+  const modeTxt = d.mode === "llm"
+    ? `AI 分析${d.model ? "（" + d.model + "）" : ""}`
+    : "规则生成（LLM 不可用时自动降级）";
+  const fallback = d.fallback_reason
+    ? `<div class="muted" style="margin-top:6px">降级原因：${esc(d.fallback_reason)}</div>` : "";
+  const dl = d.report_url
+    ? `<div style="margin-top:10px">
+         <a class="btn primary" href="${esc(d.report_url)}" download>下载分析报告（.md）</a>
+         <a class="btn sm" style="margin-left:6px" href="${esc(d.report_url)}?file=findings.json" download>结构化结果</a>
+         <a class="btn sm" style="margin-left:6px" href="${esc(d.report_url)}?file=stats.json" download>统计明细</a>
+       </div>` : "";
+  document.getElementById("m-title").textContent = "产物分析完成";
+  document.getElementById("m-sub").innerHTML =
+    `Run #${runId} · 批次 <code>${esc(d.batch || "")}</code> · ${esc(modeTxt)} · 用时 ${d.elapsed_sec ?? "?"}s`;
+  document.getElementById("m-body").innerHTML = `
+    <dl>
+      <dt>一句话结论</dt><dd><b>${esc(d.headline || "（报告未给出 headline）")}</b></dd>
+      <dt>结论条数</dt><dd>${d.findings_count ?? "?"} 条</dd>
+      <dt>证据回查</dt><dd>${
+        v.verified != null
+          ? `对得上 <b style="color:var(--green)">${v.verified}</b> 条 · 无证据 ${v.unverified ?? 0} 条 · 引用有误 ${v.error ?? 0} 条`
+          : "—"}</dd>
+    </dl>
+    ${fallback}
+    <div class="muted" style="margin-top:8px;font-size:11.5px">
+      报告含：一眼看数 → contents/comments 各自有什么 → 值什么（逐条结论+证据）→ 风险与下一步 → 三档决议（通过/修改后通过/驳回重跑）。
+    </div>
+    ${dl}`;
+  document.getElementById("modal").classList.add("show");
+}
+
+document.getElementById("modal-close").onclick = ()=>{ if(typeof stopLoginPoll==="function") stopLoginPoll(); if(typeof stopCollectWatch==="function") stopCollectWatch(); if(typeof stopAnalyzeWatch==="function") stopAnalyzeWatch(); document.getElementById("modal").classList.remove("show"); };
+document.getElementById("modal").onclick = e=>{ if(e.target.id==="modal"){ if(typeof stopLoginPoll==="function") stopLoginPoll(); if(typeof stopCollectWatch==="function") stopCollectWatch(); if(typeof stopAnalyzeWatch==="function") stopAnalyzeWatch(); e.currentTarget.classList.remove("show"); } };
+
+/* ============================================================================
+ * 任务 2：触发 P0(T1)/P1(T3) 业务工作流 —— 任务卡 → 确认 → 建 Run → 引导
+ *
+ * 参考 Q1-A「图 B｜用户视角：操作步骤与平台交互点」。
+ * 触发流的 5 步与节点状态联动：
+ *   ① 确认与参数   → 用户填关键词/内容ID（搜索框/表单）
+ *   ② N0 台账登记  → 用户确认预填表单（表单）
+ *   ③ N3 启动采集  → 用户点「启动」，拿到命令计划后在自己终端执行（半托管）
+ *   ④ N3 收产物    → 用户点「收产物」（确认框）
+ *   ⑤ N4 登记闭环  → 平台自动完成
+ * 其中 ①②③④ 是用户参与节点，⑤ 平台代劳。
+ * ========================================================================== */
+
+// 各任务卡的参数表单定义（与后端 build_commands 的参数对齐）
+const TRIGGER_FORMS = {
+  T1: {
+    title: "T1 关键词扫榜",
+    stage: "P0",
+    mode: "search",
+    fields: [
+      {key:"keywords", label:"关键词（逗号分隔，每批 ≤3 词）", type:"text",
+       placeholder:"AI短剧,AI漫剧,短剧制作", required:true,
+       hint:"超过 3 词会自动拆成多批（频次规则 ⑥）"},
+      {key:"planned_count", label:"单批条数上限", type:"number", value:20, hint:"≤300 条（频次规则 ②）"},
+      {key:"planned_minutes", label:"预估耗时（分钟）", type:"number", value:10, hint:"≤40 分钟（频次规则 ⑤）"},
+    ],
+  },  T3: {
+    title: "T3 爆款评论深挖",
+    stage: "P1",
+    mode: "detail",
+    fields: [
+      {key:"specified_ids", label:"内容 ID（逗号分隔）", type:"text",
+       placeholder:"7700063781140942080", required:true,
+       hint:"对应 derived.csv 里人工选中的那条爆款"},
+      {key:"planned_count", label:"单批条数上限", type:"number", value:1},
+      {key:"planned_minutes", label:"预估耗时（分钟）", type:"number", value:10},
+    ],
+  },
+};
+
+let flowCtx = null;  // 当前触发流上下文 {tpl, form, run, step, values}
+
+// R23（弹窗状态保留）：弹窗关闭后重开**不重置**——
+//   ① 同一个任务的 flowCtx 还在 → 直接复用（表单值、当前步骤原样保留）；
+//   ② 页面刚刷新（内存清空）但有进行中的 Run → 从服务端恢复（见 tryResumeRun）；
+//   ③ 都没有 → 才新建「确认参数」初始态。
+// 只有「任务已完成」才允许重开新流程。
+function openTrigger(taskKey){
+  const tpl = (state.tasks||[]).find(x=>x.key===taskKey);
+  const form = TRIGGER_FORMS[taskKey];
+  if(!tpl || !form){ alert("该任务平台侧尚未接入（页面仅支持 T1 关键词扫榜 / T3 单条深挖；T2/T4 业务已实测，变体随 M2/M3 适配器开放）"); return; }
+  // ① 复用内存中的既有上下文（弹窗关过再开 → 表单与步骤原样保留）
+  if(flowCtx && flowCtx.tpl.key === taskKey){
+    renderFlow();
+    document.getElementById("modal").classList.add("show");
+    return;
+  }
+  // ② 尝试从服务端恢复进行中的任务
+  const resumed = tryResumeRun(taskKey, tpl, form);
+  flowCtx = resumed || {tpl, form, run:null, step:0, values:{}};
+  renderFlow();
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("m-title").textContent = `发起 ${form.title}`;
+  document.getElementById("m-sub").innerHTML =
+    `${esc(tpl.stage||"")} 阶段 · ${esc(tpl.name)} · 本周余量 ${esc(String((tpl.quota||{}).remaining??"–"))} 次`;
+  // 恢复的进行中任务旁边给「新建任务」出口——想再开一条不被旧任务劫持
+  if(resumed) showNewRunOption(tpl); else hideNewRunOption();
+}
+
+// R23：恢复的进行中任务，在弹窗标题下给「新建任务」按钮——用户想再开一条新任务时不被劫持
+function showNewRunOption(tpl){
+  let btn = document.getElementById("btn-new-run");
+  if(!btn){
+    btn = document.createElement("button");
+    btn.id = "btn-new-run";
+    btn.className = "btn ghost sm";
+    btn.textContent = "新建任务";
+    btn.onclick = ()=>{
+      flowCtx = {tpl, form: TRIGGER_FORMS[tpl.key], run:null, step:0, values:{}};
+      hideNewRunOption();
+      renderFlow();
+    };
+    const sub = document.getElementById("m-sub");
+    if(sub) sub.appendChild(btn);
+  }
+  btn.style.display = "inline-block";
+}
+
+function hideNewRunOption(){
+  const btn = document.getElementById("btn-new-run");
+  if(btn) btn.style.display = "none";
+}
+
+// R23：从服务端恢复进行中的任务流程（页面刷新后重开弹窗也能回到原步骤）。
+// 匹配规则：任务 key 前缀一致（如 T1-）+ Run 状态 RUNNING → 最近一次。
+// 步骤映射：N0 未登记→步1 台账登记；N0 已登记/N3 未跑→步2 启动；N3 在跑→步3 采集；N3 已完成→步4 收产物。
+// 返回 null = 没有可恢复的任务 → 走新建流程。
+function tryResumeRun(taskKey, tpl, form){
+  const prefix = taskKey + "-";
+  const cand = (state.runs||[])
+    .filter(r=>r.status==="RUNNING" && (r.params||{}).task_id && String(r.params.task_id).startsWith(prefix))
+    .sort((a,b)=>b.id-a.id);
+  if(!cand.length) return null;
+  const run = cand[0];
+  const nodes = run.nodes || [];
+  const st = k => { const n = nodes.find(x=>x.node_key===k); return n ? n.status : "PENDING"; };
+  let step;
+  if(st("N0")==="PENDING") step = 1;                          // 还没登记台账 → 步②
+  else if(st("N3")==="PENDING") step = 2;                     // 登记了没启动 → 步③
+  else if(st("N3")==="RUNNING") step = 3;                     // 采集中 → 步④
+  else if(st("N3")==="DONE") step = 4;                        // 采集完成未收产物 → 步④收产物
+  else step = 1;
+  return {tpl, form, run, step, values:{}, resumed:true};
+}
+
+// 触发流的步骤定义（与图 B 对齐；标注哪些需要用户参与）
+function flowSteps(ctx){
+  const human = "（需你操作）", auto = "（平台自动）";
+  return [
+    {key:"params",  title:"确认参数", desc:"填写任务参数"+human, step:"③"},
+    {key:"n0",      title:"N0 台账登记", desc:"确认预填的采集台账"+human, step:"③"},
+    {key:"n3start", title:"N3 启动采集", desc:"点「启动」→ 平台自动拉起调试浏览器并校验登录态"+human, step:"④"},
+    {key:"n3run",   title:"终端执行 + 收产物", desc:"在自己终端跑命令，回来点「收产物」"+human, step:"④"},
+    {key:"n4",      title:"N4 产物登记", desc:"平台自动登记产物"+auto, step:"⑪"},
+  ];
+}
+
+function renderFlow(){
+  const ctx = flowCtx;
+  const box = document.getElementById("m-body");
+  const steps = flowSteps(ctx);
+  box.innerHTML = `<div class="flow">` + steps.map((s,i)=>{
+    const cls = i < ctx.step ? "done" : i === ctx.step ? "cur" : "";
+    return `<div class="fstep ${cls}">
+      <span class="fnum">${i < ctx.step ? "✓" : i+1}</span>
+      <div style="flex:1">
+        <div class="ftitle">${esc(s.title)}</div>
+        <div class="fdesc">${esc(s.desc)}</div>
+        <div id="fbody-${i}">${i === ctx.step ? renderStepBody(ctx, i) : ""}</div>
+      </div>
+    </div>`;
+  }).join("") + `</div>`;
+  bindStepActions(ctx, ctx.step);
+}
+
+function renderStepBody(ctx, i){
+  const key = flowSteps(ctx)[i].key;
+  if(key === "params"){
+    return ctx.form.fields.map(f=>`
+      <label style="font-size:12px;color:var(--muted)">${esc(f.label)}${f.required?" *":""}</label>
+      <input type="${f.type}" id="fld-${f.key}" value="${esc(String(f.value ?? ""))}"
+             placeholder="${esc(f.placeholder||"")}">
+      <div class="muted" style="font-size:11px">${esc(f.hint||"")}</div>`).join("") +
+      `<label style="font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:10px">
+         <input type="checkbox" id="fld-demo" style="width:auto"> 演示任务（跳过采集配额上限，仅演示模式开启时生效）</label>
+       <div class="muted" style="font-size:11px">勾选后本任务不受「每周 ≤3 次 / 间隔 ≥24h / 单次条数与时长上限」限制；需服务端开启 PIPELINE_DEMO_MODE。生产任务请勿勾选。</div>
+       <div class="ferr" id="ferr"></div>
+       <div class="faction"><button class="btn primary" id="btn-confirm">确认参数，创建 Run</button></div>`;
+  }
+  if(key === "n0"){
+    const p = (ctx.run && ctx.run.params) || {};
+    return `
+      <div class="muted" style="font-size:12px;margin-bottom:6px">按「先登记再跑」铁律，这一步把本次采集写进台账（intent）。字段已按参数预填，确认即可。</div>
+      <label style="font-size:12px;color:var(--muted)">任务 ID</label>
+      <input type="text" id="fld-task_id" value="${esc(p.task_id||makeTaskId(ctx))}">
+      <div class="muted" style="font-size:11px">默认按「任务-日期-时刻」自动生成，可<strong>改成你习惯的编号</strong>（如 <code>T1-哈利波特</code>）便于记忆——登记后平台以你写的为准并全程沿用；全局唯一，重复会被拒。</div>
+      <label style="font-size:12px;color:var(--muted)">用途</label>
+      <input type="text" id="fld-purpose" value="${esc(ctx.tpl.name+"｜页面触发")}">
+      <label style="font-size:12px;color:var(--muted)">采集账号</label>
+      <input type="text" id="fld-account" value="socks-A">
+      <div class="ferr" id="ferr"></div>
+      <div class="faction"><button class="btn primary" id="btn-n0">登记台账（intent）</button></div>`;
+  }
+  if(key === "n3start"){
+    return `
+      <div class="muted" style="font-size:12px;margin-bottom:6px">点「启动」后平台会先做浏览器与登录态预检（失效会拦截），通过后给你一份命令计划。</div>
+      <div class="ferr" id="ferr"></div>
+      <div class="faction"><button class="btn primary" id="btn-n3start">启动 N3 采集</button></div>`;
+  }
+  if(key === "n3run"){
+    // R22：服务端自动采集——页面只做「进度感知 + 接受产物」，不再下发命令让人复制
+    // R24：增加「去 Run 列表查看」可达入口（产物附件的主入口在 RUN 列表）
+    return `<div id="n3run-area">
+      <div class="muted" style="font-size:12px;margin-bottom:6px">平台已在服务端自动拉起调试浏览器并开始采集，页面实时反馈进度…</div>
+      <div id="collect-progress" class="muted" style="font-size:12px">正在获取进度…</div>
+      <div class="ferr" id="ferr"></div>
+      <div class="faction" style="display:none" id="collect-area">
+        <button class="btn primary" id="btn-collect" disabled>采集中…</button>
+        <button class="btn ghost" id="btn-stop" style="margin-left:8px">停止采集</button>
+        <span class="muted" style="font-size:11px" id="collect-hint">　完成后按钮会自动亮起，点击即接受产物并进入下一步</span>
+      </div>
+      <div class="faction">
+        <button class="btn sm" id="btn-goto-runs">去 Run 列表查看 →</button>
+        <span class="muted" style="font-size:11px">　查看节点状态与产物附件</span>
+      </div></div>`;
+  }
+  if(key === "n4"){
+    return `<div class="fok">✓ 产物已登记，工作流闭环。</div>
+      <div class="faction">
+        <button class="btn sm" id="btn-goto-runs">去 Run 列表查看产物附件 →</button>
+        <span class="muted" style="font-size:11px">　下载采集到的文件</span>
+      </div>`;
+  }
+  return "";
+}
+
+function makeTaskId(ctx){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  return `${ctx.tpl.key}-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+}
+
+function bindStepActions(ctx, i){
+  const key = flowSteps(ctx)[i].key;
+  const $ = id => document.getElementById(id);
+  const showErr = m => { const e=$("ferr"); if(e) e.textContent = m||""; };
+
+  if(key === "params"){
+    $("btn-confirm").onclick = async ()=>{
+      showErr("");
+      const values = {};
+      for(const f of ctx.form.fields){
+        const v = ($("fld-"+f.key)||{}).value?.trim();
+        if(f.required && !v){ showErr(`请填写「${f.label}」`); return; }
+        values[f.key] = f.type==="number" ? Number(v||0) : v;
+      }
+      const params = {
+        platform: ctx.tpl.platform, mode: ctx.form.mode,
+        task_id: makeTaskId(ctx),
+        ...values,
+      };
+      // R20：演示任务标记（任务级）——与进程级 PIPELINE_DEMO_MODE 构成双重条件，
+      // 二者同时成立才跳过采集配额；生产任务不勾选则照常受限。
+      const demoBox = $("fld-demo");
+      if(demoBox && demoBox.checked) params.demo = true;
+      if(ctx.form.mode === "search"){
+        params.keywords = values.keywords.split(/[,，\s]+/).filter(Boolean);
+      }
+      $("btn-confirm").disabled = true;
+      const r = await post("/runs/create", {stage: ctx.tpl.stage || "P0", params});
+      if(!r){ showErr("创建失败：后端不可达"); $("btn-confirm").disabled=false; return; }
+      ctx.run = r;
+      ctx.step = 1;
+      renderFlow();
+    };
+    return;
+  }
+
+  if(key === "n0"){
+    $("btn-n0").onclick = async ()=>{
+      showErr("");
+      const payload = {
+        run_id: ctx.run.id,
+        task_id: ($("fld-task_id")||{}).value?.trim(),
+        platform: ctx.tpl.platform,
+        mode: ctx.form.mode,
+        query: ctx.form.mode==="search" ? (ctx.run.params.keywords||[]).join(",")
+                                        : (ctx.run.params.specified_ids||""),
+        planned_count: ctx.run.params.planned_count||1,
+        planned_minutes: ctx.run.params.planned_minutes||10,
+        purpose: ($("fld-purpose")||{}).value?.trim() || ctx.tpl.name,
+        account: ($("fld-account")||{}).value?.trim() || "socks-A",
+      };
+      if(!payload.task_id){ showErr("任务 ID 不能为空"); return; }
+      $("btn-n0").disabled = true;
+      const r = await post("/ledger/intent", payload);
+      if(!r || r.blocked){
+        showErr("登记失败：" + ((r && (r.reason_text||r.detail)) || "后端不可达"));
+        $("btn-n0").disabled=false; return;
+      }
+      // R19：用户填的 id 即权威值——同步到 Run 侧，保证后续展示与台账一致
+      ctx.run.params.task_id = r.run_task_id || payload.task_id;
+      ctx.step = 2;
+      renderFlow();
+    };
+    return;
+  }
+
+  if(key === "n3start"){
+    $("btn-n3start").onclick = ()=> startN3(ctx, showErr);
+    return;
+  }
+
+  // R24：n3run / n4 两步都提供「去 Run 列表查看」入口
+  // （RUN 列表是附件链接的主入口；弹窗只做可达引导，不重复渲染附件本体）
+  if(key === "n3run" || key === "n4"){
+    const go = $("btn-goto-runs");
+    if(go){
+      go.onclick = ()=>{
+        if(!ctx.run || !ctx.run.id){ showErr("尚未创建任务，无可定位的 Run"); return; }
+        gotoRunInList(ctx.run.id);
+      };
+    }
+  }
+
+  if(key === "n3run"){
+    // R22：服务端自动采集——进入即开始轮询进度，完成后按钮由灰转蓝
+    const ca = $("collect-area");
+    if(ca) ca.style.display = "block";
+    startCollectWatch(ctx, showErr);
+    return;
+  }
+}
+
+/* ============ R22：采集进度感知（服务端自动执行） ============ */
+
+let _collectTimer = null;   // 采集进度轮询句柄
+
+function stopCollectWatch(){
+  if(_collectTimer){ clearInterval(_collectTimer); _collectTimer = null; }
+}
+
+const PHASE_TEXT = {
+  starting:   "正在准备采集…",
+  connecting: "正在接管调试浏览器（CDP）…",
+  searching:  "正在抖音页检索关键词…",
+  collecting: "正在采集内容与评论…",
+  done:       "采集完成",
+  failed:     "采集失败",
+  idle:       "等待采集开始…",
+};
+
+function renderCollectProgress(st){
+  const box = document.getElementById("collect-progress");
+  if(!box) return;
+  const p = (st && st.progress) || {};
+  const phase = (st && st.phase) || p.phase || "starting";
+  const head = PHASE_TEXT[phase] || phase;
+  const bits = [];
+  if(p.current_keyword) bits.push(`当前关键词：${p.current_keyword}`);
+  if(p.pages && Object.keys(p.pages).length){
+    bits.push("翻页：" + Object.entries(p.pages).map(([k,v])=>`${k}→${v}页`).join("，"));
+  }
+  if(p.batch_total) bits.push(`批次 ${p.batch||0}/${p.batch_total}`);
+  if(p.done) bits.push(`已落盘 ${p.done} 条`);
+  if(p.elapsed_sec != null) bits.push(`用时 ${p.elapsed_sec}s`);
+  box.innerHTML =
+    `<div style="font-weight:600;color:var(--ink)">${esc(head)}</div>` +
+    (bits.length ? `<div style="margin-top:4px">${esc(bits.join(" · "))}</div>` : "") +
+    (p.log_tail ? `<details style="margin-top:6px"><summary class="muted" style="font-size:11px;cursor:pointer">爬虫日志（点击展开）</summary><pre class="cmdline" style="white-space:pre-wrap;max-height:160px;overflow:auto">${esc(p.log_tail)}</pre></details>` : "");
+}
+
+async function startCollectWatch(ctx, showErr){
+  stopCollectWatch();
+  const btn = document.getElementById("btn-collect");
+  const hint = document.getElementById("collect-hint");
+
+  // ① 绑定「接受产物」（仅在采集完成后可点）
+  if(btn){
+    btn.onclick = async ()=>{
+      showErr("");
+      btn.disabled = true;
+      btn.textContent = "正在接受产物…";
+      const r = await post(`/runs/${ctx.run.id}/nodes/N3/collect`, {});
+      if(!r){ showErr("收产物失败：后端不可达"); btn.disabled=false; btn.textContent="收集完成，接受产物"; return; }
+      if(r.collected === false){
+        showErr(`未收到产物：${r.detail || (r.node && r.node.reason_text) || ""}`);
+        btn.disabled=false; btn.textContent="收集完成，接受产物";
+        return;
+      }
+      stopCollectWatch();
+      ctx.step = 4;   // 进入第 5 步「N4 产物登记」
+      renderFlow();
+    };
+  }
+
+  // ①b 绑定「停止采集」（采集中可点；只停平台自己的采集进程，不动浏览器）
+  const stopBtn = document.getElementById("btn-stop");
+  if(stopBtn){
+    stopBtn.onclick = async ()=>{
+      showErr("");
+      stopBtn.disabled = true;
+      const r = await post(`/runs/${ctx.run.id}/collect-stop`, {});
+      stopCollectWatch();
+      if(btn){ btn.disabled = true; btn.textContent = "已停止"; }
+      if(hint) hint.textContent = "　采集已停止；可重新点「启动 N3 采集」再跑一次";
+      showErr(r && r.stopped ? "采集已停止。" : "采集未在运行，无需停止。");
+    };
+  }
+
+  // ② 轮询进度：完成 → 按钮由灰（disabled）转蓝（可点）
+  const tick = async ()=>{
+    const st = await get(`/runs/${ctx.run.id}/collect-status`);
+    if(!st) return;
+    renderCollectProgress(st);
+    if(st.phase === "done"){
+      stopCollectWatch();
+      if(btn){
+        btn.disabled = false;
+        btn.textContent = "收集完成，接受产物";
+        btn.classList.add("primary");
+      }
+      const sb = document.getElementById("btn-stop");
+      if(sb) sb.style.display = "none";
+      if(hint) hint.textContent = "　采集已完成，点击按钮接受产物并进入下一步";
+    }else if(st.phase === "failed"){
+      stopCollectWatch();
+      if(btn){ btn.disabled = true; btn.textContent = "采集失败"; }
+      const sb = document.getElementById("btn-stop");
+      if(sb) sb.style.display = "none";
+      if(hint) hint.textContent = "　" + (st.error || "采集失败，可重新点「启动 N3 采集」");
+      showErr("采集失败：" + (st.error || "未知原因"));
+    }else if(st.phase === "stopped"){
+      stopCollectWatch();
+      if(btn){ btn.disabled = true; btn.textContent = "已停止"; }
+      const sb = document.getElementById("btn-stop");
+      if(sb) sb.style.display = "none";
+      if(hint) hint.textContent = "　采集已停止，可重新点「启动 N3 采集」";
+    }
+  };
+  await tick();
+  _collectTimer = setInterval(tick, 1500);
+}
+
+/* ============ R21：N3 启动（自动拉起调试浏览器 + 扫码自愈） ============ */
+
+let _loginPoll = null;   // 扫码轮询句柄（全局单例，避免重复叠加）
+
+function stopLoginPoll(){
+  if(_loginPoll){ clearInterval(_loginPoll); _loginPoll = null; }
+}
+
+async function startN3(ctx, showErr){
+  const btn = document.getElementById("btn-n3start");
+  stopLoginPoll();
+  showErr("");
+  if(btn){ btn.disabled = true; btn.textContent = "正在启动…（自动拉起调试浏览器，最多约 25s）"; }
+
+  const r = await post(`/runs/${ctx.run.id}/nodes/N3/start`, {semi_managed:true});
+
+  if(btn){ btn.disabled = false; btn.textContent = "启动 N3 采集"; }
+  if(!r){ showErr("启动失败：后端不可达"); return; }
+
+  // R22：服务端自动采集已启动 → 直接进入第 4 步（进度感知 + 接受产物）
+  if(!r.blocked){
+    ctx.n3start = r;
+    ctx.step = 3;
+    renderFlow();
+    return;
+  }
+
+  const code = r.reason_code || "";
+
+  // ① 登录态失效 → 平台已自动打开登录页，这里提示扫码并轮询，扫完自动继续
+  if(r.qr_required || code === "login_expired"){
+    showErr("⚠️ 登录态已失效：平台已自动打开抖音登录页。"
+          + "请在调试浏览器窗口用【小号】扫码登录，完成后会自动继续，无需点任何按钮。");
+    waitForLogin(ctx, showErr);
+    return;
+  }
+
+  // ② 浏览器相关失败 → 说明平台已自动尝试，不再让用户敲命令
+  if(["browser_launch_timeout","browser_launch_failed","browser_no_chrome","browser_down"].includes(code)){
+    showErr("⚠️ 调试浏览器未就绪：" + (r.reason_text || "")
+          + (code === "browser_launch_timeout" ? "　可再次点「启动 N3 采集」重试。" : ""));
+    return;
+  }
+
+  // ③ 其他守卫（配额 / 变体白名单 / 前置节点…）
+  showErr(`已拦截（${code}）：${r.reason_text || ""}`);
+}
+
+function waitForLogin(ctx, showErr){
+  if(MOCK){ showErr("mock 模式：跳过扫码等待"); return; }
+  stopLoginPoll();
+  let tick = 0;
+  // 2s 一轮，最多 150 轮（5 分钟）
+  _loginPoll = setInterval(async ()=>{
+    tick++;
+    const s = await get("/browser/login-check");
+    if(s && s.login_ok === true){
+      stopLoginPoll();
+      showErr("✅ 登录态已恢复，正在继续启动采集…");
+      await startN3(ctx, showErr);      // 自动重跑刚才被拦截的启动
+    }else if(tick >= 150){
+      stopLoginPoll();
+      showErr("等待扫码超时（5 分钟）。可重新点「启动 N3 采集」，平台会再次拉起并打开登录页。");
+    }
+  }, 2000);
+}
+
+// POST 助手（沿用离线兜底风格）
+async function post(path, body){
+  if(MOCK){
+    // mock 模式下模拟成功返回，便于演示
+    if(path === "/runs/create") return {id: 99, stage: body.stage, params: body.params,
+      status:"RUNNING", created_at:new Date().toISOString()};
+    if(path === "/ledger/intent") return {ok:true, id: 88,
+      task_id: body.task_id, run_task_id: body.task_id};
+    if(path.endsWith("/start")) return {started:true, semi_managed:true,
+      preflight:[{cmd:"python scripts/lib/start_debug_browser.py --check"}],
+      commands:[{cmd:`uv run main.py --platform dy --lt qrcode --type search --keywords "AI短剧,AI漫剧,短剧制作" --crawler_max_notes_count 20 --get_comment yes --save_data_option jsonl`, jitter_after_sec:4}],
+      node:{status:"RUNNING", progress:{}}};
+    if(path.endsWith("/collect")) return {collected:true, registered:[{id:1}]};
+    if(path.endsWith("/analyze")) return {started:true, batch:"T1-W45-01",
+      status:{running:true, phase:"analyzing", batch:"T1-W45-01"}};
+    return {ok:true};
+  }
+  try{
+    const r = await fetch(API + path, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(body||{}),
+    });
+    const d = await r.json().catch(()=>({}));
+    if(r.status === 409 || d.blocked){ return {blocked:true, ...d}; }
+    if(!r.ok) return {blocked:true, reason_code:d.reason_code||"http_error",
+                      reason_text:(d.detail || d.reason_text || ("HTTP "+r.status))};
+    return d;
+  }catch(e){ return null; }
+}
+
+/* ============ 阶段进度（R17：读 /api/stage-progress 真聚合；失败回退静态并标「展示态」）============ */
+const STAGE_FACTS=[  /* R18：仅作后端不可达时的占位，P1 不再写「待开工」（那正是被纠正的过期结论） */
+  ["P0 准备","对标池 234/30 ✅ · T1 search 累计见台账（≥255 条）"],
+  ["P1 对标","—（后端不可达，实况未知）"],["P2 定位","—"],["P3 起量","—"],
+  ["P4 迭代","—"],["P5 转化","—"],["P6 收口","—"]];
+const STAGE_STATUS_CLS = {DONE:"st-DONE", IN_PROGRESS:"st-RUNNING", PENDING:"st-PENDING"};
+async function renderStage(){
+  const box = document.getElementById("stage-bar");
+  const d = await get("/stage-progress","stageProgress");
+  if(d && d.stages){
+    box.innerHTML = d.stages.map(s=>
+      `<div style="display:flex;gap:10px;align-items:center;padding:4px 0">
+        <span class="st ${STAGE_STATUS_CLS[s.status]||"st-PENDING"}" style="min-width:74px;text-align:center">${s.stage} ${s.name}</span>
+        <span class="muted">${esc(s.fact)}</span></div>`).join("")
+      + `<div class="muted" style="margin-top:6px">数据驱动 · 实况来自台账合并口径 / 对标池 / N4.5 批次报告聚合 · ${esc((d.generated_at||"").slice(0,16).replace("T"," "))}</div>`;
+    return;
+  }
+  // 回退：静态文案（后端不可达或端点异常）——明确标「展示态」，不得作阶段验收依据
+  box.innerHTML = STAGE_FACTS.map(([k,v],i)=>
+    `<div style="display:flex;gap:10px;align-items:center;padding:4px 0">
+      <span class="st ${i===0?"st-DONE":"st-PENDING"}" style="min-width:74px;text-align:center">${k}</span>
+      <span class="muted">${v}</span></div>`).join("")
+    + `<div class="muted" style="margin-top:6px">⚠️ 展示态：后端不可达，以上为静态文案（可能过期），不得作阶段验收依据</div>`;
+}
+
+/* ============ N4.5 批次报告回看（R17：欠缺点 3 的页面入口，只读无决议）============ */
+async function renderReports(){
+  const box = document.getElementById("review-reports");
+  const d = await get("/review/reports","reviewReports");
+  const list = d && d.reports ? d.reports : [];
+  if(!list.length){ box.innerHTML = `<div class="empty">暂无批次报告（跑完一次 N4.5 分析后此处自动出现）</div>`; return; }
+  box.innerHTML = list.map(r=>
+    `<div class="run"><div class="run-head"><span class="title">${esc(r.batch)}</span>
+      <span class="pill">${esc(r.mode || "分析")}</span>
+      <span class="params">${r.n_contents != null ? `${r.n_contents} 条内容 · ${r.n_comments ?? "?"} 条评论 · 爆款线命中 ${r.hit_count ?? "?"} · 潜力 ${r.potential_count ?? "?"}` : "（stats.json 摘要缺失）"}</span>
+      <span class="toggle">${esc(r.generated_at || "")}</span></div>
+      ${r.findings_count != null ? `<div class="timeline"><span class="muted">${esc(r.headline || "")}　结论 ${r.findings_count} 条${r.evidence_verified != null ? `（证据回查 ${r.evidence_verified}/${r.findings_count} 通过）` : ""}${r.model ? ` · 模型 ${esc(r.model)}` : ""} · 产物 output/review/${esc(r.batch)}/（含 findings.json / stats.json / review_request.md）</span></div>` : ""}
+    </div>`).join("");
+}
+
+/* ============ 轮询调度 ============ */
+async function tickFast(){
+  const labels = await get("/node-labels","labels");
+  if(labels && labels.nodes) state.labels.nodes = labels.nodes;
+  const tt = await get("/task-templates","taskTemplates");
+  if(tt && tt.tasks) state.tasks = tt.tasks;
+  renderTasks();
+  await renderInbox();
+  await renderRuns();
+  renderStage();
+  renderReports();
+}
+async function renderInbox(){
+  const d = await get("/inbox","inbox");
+  const el = document.querySelector("#b-inbox b");
+  if(!d){ el.textContent="–"; return; }
+  el.textContent = d.total;
+  el.parentElement.style.borderColor = d.total>0 ? "var(--amber)" : "var(--line)";
+}
+document.getElementById("mode-tag").textContent = MOCK ? "mock 模式（验收数据）" : "轮询 5s · 浏览器 60s";
+tickFast(); renderBrowser();
+setInterval(tickFast, 5000);
+setInterval(renderBrowser, 60000);
+</script>
+</body>
+</html>

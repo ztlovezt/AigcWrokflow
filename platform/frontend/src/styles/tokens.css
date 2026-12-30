@@ -1,0 +1,195 @@
+/**
+ * 工作台设计令牌 + Element Plus 语义色对齐。
+ *
+ * 约束（方案 §2.1「明暗层级」）：
+ *   - 沿用现有工作台的浅色页面、白色卡片与蓝/绿/琥珀语义色；
+ *   - 首轮**不引入**另一套深绿主题（那是 SMIL 模板的深色风格，与工作台混排会冲突）；
+ *   - Element Plus 的主题变量对齐到工作台语义色，不新造第二套色板。
+ */
+
+:root {
+  /* ---- 页面与卡片 ---- */
+  --bg: #f6f6f4;
+  --card: #ffffff;
+  --line: #e4e2dc;
+  --text: #26241f;
+  --muted: #6f6c64;
+
+  /* ---- 语义色（与原工作台一致）---- */
+  --blue: #185fa5;
+  --blue-bg: #e6f1fb;
+  --green: #0f6e56;
+  --green-bg: #e1f5ee;
+  --amber: #854f0b;
+  --amber-bg: #faeeda;
+  --pink: #993556;
+  --pink-bg: #fbeaf0;
+  --red: #993c1d;
+  --red-bg: #faece7;
+  --darkred: #7a1f1f;
+  --darkred-bg: #f7e3e3;
+  --orange: #b45309;
+  --orange-bg: #fef0dc;
+  --gray: #5f5e5a;
+  --gray-bg: #f1efe8;
+  --purple: #534ab7;
+  --purple-bg: #eeedfe;
+
+  /* ---- Element Plus 主题变量对齐 ---- */
+  --el-color-primary: var(--blue);
+  --el-color-primary-light-3: #4b86bd;
+  --el-color-primary-light-5: #7ba5cf;
+  --el-color-primary-light-7: #aac4e1;
+  --el-color-primary-light-8: #c5d8ec;
+  --el-color-primary-light-9: var(--blue-bg);
+  --el-color-primary-dark-2: #134a82;
+
+  --el-color-success: var(--green);
+  --el-color-success-light-9: var(--green-bg);
+  --el-color-warning: var(--amber);
+  --el-color-warning-light-9: var(--amber-bg);
+  --el-color-danger: var(--red);
+  --el-color-danger-light-9: var(--red-bg);
+  --el-color-error: var(--red);
+  --el-color-error-light-9: var(--red-bg);
+  --el-color-info: var(--gray);
+  --el-color-info-light-9: var(--gray-bg);
+
+  --el-text-color-primary: var(--text);
+  --el-text-color-regular: var(--text);
+  --el-text-color-secondary: var(--muted);
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: var(--line);
+  --el-fill-color-blank: var(--card);
+  --el-bg-color: var(--card);
+  --el-bg-color-overlay: var(--card);
+  --el-border-radius-base: 6px;
+
+  --el-font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif;
+}
+
+/* ---------- 基础版式（与原工作台同构）---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- 状态标签 ---------- */
+.st {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.st-PENDING { background: var(--gray-bg); color: var(--gray); }
+.st-RUNNING { background: var(--blue-bg); color: var(--blue); animation: pulse 1.6s infinite; }
+.st-BLOCKED { background: var(--amber-bg); color: var(--amber); }
+.st-AWAIT_HUMAN { background: var(--pink-bg); color: var(--pink); }
+.st-COOLDOWN { background: var(--orange-bg); color: var(--orange); }
+.st-QUARANTINED { background: var(--darkred-bg); color: var(--darkred); }
+.st-FAILED { background: var(--red-bg); color: var(--red); }
+.st-DONE { background: var(--green-bg); color: var(--green); }
+.st-GATE_REVIEW { background: var(--purple-bg); color: var(--purple); }
+/* R56：作废——登记过但采集从未执行（既不是完成，也不是失败） */
+.st-VOID { background: var(--gray-bg); color: var(--gray); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* ---------- 通用容器 ---------- */
+.container {
+  max-width: 1180px;
+  margin: 16px auto;
+  padding: 0 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.card h2 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card h2 .sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- 按钮（与原工作台同口径）---------- */
+.btn {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: #fff;
+}
+.btn:hover { background: var(--blue-bg); }
+.btn.sm { padding: 1px 8px; font-size: 11px; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover { background: #134a82; }
+.btn.primary:disabled {
+  background: var(--gray-bg);
+  color: var(--gray);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+.btn.ghost { border-color: var(--line); color: var(--muted); }
+
+/* ---------- Element Plus 局部微调 ---------- */
+.el-button { font-weight: 600; }
+
+.el-dialog__body { padding-top: 8px; }
+
+/* ---------- 系统「减少动态效果」：停掉所有 CSS 动画 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

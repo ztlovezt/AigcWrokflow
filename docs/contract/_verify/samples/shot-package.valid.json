@@ -1,0 +1,234 @@
+{
+  "schema": "shot-package/1",
+  "shot_set_hash": "3f1c9a7e5b2d8046ae1c37f9b6d2508c4e7a1f3b95d6c2084ef7a1b3c5d9e602",
+  "source_mode": "original",
+  "source_project": {
+    "toonflow_project_id": "tf-proj-demo-001",
+    "film_project_id": "film-demo-001"
+  },
+  "target_pipeline_version": "original.h3.local_to_api.v1",
+  "settings_revision": "settings-rev-7",
+  "shots": [
+    {
+      "shot_id": "shot-0001",
+      "ordinal": 1,
+      "duration": 4.0,
+      "fps": 24,
+      "aspect": "16:9",
+      "prompt_ir": {
+        "segments": [
+          {
+            "role": "subject",
+            "text": "一名穿深色风衣的女性转身"
+          },
+          {
+            "role": "action",
+            "text": "推门进入昏暗的走廊"
+          },
+          {
+            "role": "environment",
+            "text": "老式写字楼走廊，尽头有应急灯"
+          },
+          {
+            "role": "camera",
+            "text": "中景跟拍，随后缓推至近景"
+          },
+          {
+            "role": "lighting",
+            "text": "冷白顶光配走廊尽头的暖色应急灯"
+          },
+          {
+            "role": "style",
+            "text": "写实电影感，轻微胶片颗粒"
+          }
+        ],
+        "negative": [
+          "模糊",
+          "变形手指",
+          "多余肢体",
+          "文字水印"
+        ]
+      },
+      "negative": [
+        "模糊",
+        "变形手指",
+        "多余肢体",
+        "文字水印"
+      ],
+      "seed": 20261204,
+      "workflow_template": {
+        "workflow_id": "wf.image2video.base",
+        "version": "2",
+        "params": {
+          "interpolation": "euler",
+          "cfg": 6.5
+        }
+      },
+      "dialogue": null,
+      "asset_bindings": [
+        {
+          "slot": "character.ref",
+          "asset_id": "asset-char-001",
+          "asset_sha256": "35f2153bae4549cb993264b5775d52127765a0742719c748f1c27399cdf2d8c7",
+          "role": "character",
+          "optional": false
+        }
+      ],
+      "continuity": {
+        "axis": "right",
+        "notes": "开场建立人物朝向，后续镜头保持同一侧"
+      },
+      "source_mode": "original",
+      "revision": {
+        "revision": 1,
+        "payload_hash": "4e7fcc68efdfcc06522ddbad038371a12044ed3f62992391583604d63e208632",
+        "plan_hash": "52776edf7b04052d1a07ba7b9096458d5a06c0b5d8dd42afa056633d8f852390"
+      },
+      "references": [
+        {
+          "kind": "node",
+          "ref": "node-text-0001",
+          "data_type": "STRING"
+        },
+        {
+          "kind": "edge",
+          "ref": "edge-text-0001-to-img-0001"
+        }
+      ]
+    },
+    {
+      "shot_id": "shot-0002",
+      "ordinal": 2,
+      "duration": 2.5,
+      "fps": 24,
+      "aspect": "16:9",
+      "prompt_ir": {
+        "segments": [
+          {
+            "role": "subject",
+            "text": "同一女性在走廊中停下，抬头看应急灯"
+          },
+          {
+            "role": "camera",
+            "text": "近景固定机位"
+          },
+          {
+            "role": "lighting",
+            "text": "暖色应急灯为主光"
+          }
+        ],
+        "negative": [
+          "模糊",
+          "文字水印"
+        ]
+      },
+      "negative": [
+        "模糊",
+        "文字水印"
+      ],
+      "seed": 20261205,
+      "workflow_template": {
+        "workflow_id": "wf.image2video.base",
+        "version": "2",
+        "params": {}
+      },
+      "dialogue": {
+        "text": "有人在吗？",
+        "speaker": "女声",
+        "duration_s": 1.8,
+        "lang": "zh-CN"
+      },
+      "asset_bindings": [
+        {
+          "slot": "character.ref",
+          "asset_id": "asset-char-001",
+          "asset_sha256": "35f2153bae4549cb993264b5775d52127765a0742719c748f1c27399cdf2d8c7",
+          "role": "character",
+          "optional": false
+        }
+      ],
+      "continuity": {
+        "axis": "right",
+        "pose_handoff_from": "shot-0001",
+        "notes": "承接 shot-0001 的朝向与步态"
+      },
+      "source_mode": "original",
+      "revision": {
+        "revision": 1,
+        "payload_hash": "dc3a82e29fd9dc2de1ed46e5e9c9c568c6421dda03346f8c08c2eadedc0cbb13",
+        "plan_hash": "86e996c848d41f8d9e0dc3d478b4112e1fd9392feec257b7bbed874aa53501af"
+      },
+      "references": []
+    },
+    {
+      "shot_id": "shot-0003",
+      "ordinal": 3,
+      "duration": 3.0,
+      "fps": 24,
+      "aspect": "16:9",
+      "prompt_ir": {
+        "segments": [
+          {
+            "role": "environment",
+            "text": "空无一人的走廊应急灯闪烁"
+          },
+          {
+            "role": "camera",
+            "text": "缓慢横移的空镜"
+          }
+        ],
+        "negative": [
+          "人物",
+          "文字水印"
+        ]
+      },
+      "negative": [
+        "人物",
+        "文字水印"
+      ],
+      "seed": 20261206,
+      "workflow_template": {
+        "workflow_id": "wf.image2video.base",
+        "version": "2",
+        "params": {}
+      },
+      "dialogue": null,
+      "asset_bindings": [],
+      "continuity": {
+        "axis": "neutral",
+        "notes": "空镜转场，无角色"
+      },
+      "source_mode": "original",
+      "revision": {
+        "revision": 1,
+        "payload_hash": "7db9c75df38da13eee2e991c54cdd24763d177643dd20b463e13696573d4f74c",
+        "plan_hash": "84ffa74099edf8eb22b77df1c090e4b09d4f0a8240404b7543cef1ad11c68471"
+      },
+      "references": []
+    }
+  ],
+  "validators": [
+    {
+      "validator_id": "shotpackage.shape.v1",
+      "version": "1",
+      "passed": true,
+      "input_hash": "13d05bf0cf698ade529249164fae32aeffd1c30be2ae44e832ff84d8045375c5",
+      "detail": "字段形态与必填校验"
+    },
+    {
+      "validator_id": "shotpackage.source_mode.v1",
+      "version": "1",
+      "passed": true,
+      "input_hash": "d77b31ca7f4ead10e1409416f2629ab9d2eecf19e6775b9fb26615545f85f4f7",
+      "detail": "包级与镜头级 source_mode 一致"
+    },
+    {
+      "validator_id": "shotpackage.context.v1",
+      "version": "1",
+      "passed": true,
+      "input_hash": "7ab16d38814ea50beaded7372449443bcb8669c81bf772a96aa698a76750da08",
+      "detail": "ContextManifest 上下文锁定校验"
+    }
+  ],
+  "context_manifest_hash": "548b189601ec6af9d5a99e6680ed23da5886d293102be3ba372aa39d23d682cf"
+}

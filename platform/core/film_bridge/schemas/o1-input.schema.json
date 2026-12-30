@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://toonflow.local/schemas/o1-input.schema.json",
+  "title": "original/o1-input/1",
+  "description": "O1（ShotPackage 与上下文校验）的输入契约。O1 **复用** P2-01/P2-03 已落地的真实 validator（schema → 语义层 → ContextManifest → 交叉校验 → canary），不重写一套。fail-closed：契约层文件缺失即拒绝（不是「没有约束就放行」）。",
+  "type": "object",
+  "required": ["node", "version", "shot_package"],
+  "additionalProperties": false,
+  "properties": {
+    "node": {"const": "O1"},
+    "version": {"type": "string", "minLength": 1},
+    "shot_package": {
+      "type": "object",
+      "required": ["schema", "shot_set_hash", "source_mode", "source_project", "shots", "validators", "context_manifest_hash"],
+      "description": "ShotPackage 本体。**完整结构由 docs/contract/schemas/shot-package.schema.json 约束**；此处只声明 O1 入口必须看到的顶层必填项，避免两份 schema 漂移（真正的校验在 P2-01 的 schema + 语义层）。",
+      "properties": {
+        "schema": {"const": "shot-package/1"},
+        "source_mode": {"const": "original"}
+      }
+    },
+    "context_manifest": {
+      "type": ["object", "null"],
+      "description": "ContextManifest（docs/contract/CONTEXT-MANIFEST.md）。给了就一并校验并做 context_manifest_hash 交叉比对；为 null 时仍要求 shot_package.context_manifest_hash 非空。",
+      "properties": {
+        "included": {"type": "array"},
+        "excluded": {"type": "array"}
+      }
+    },
+    "provider_payload": {
+      "type": ["object", "null"],
+      "description": "实际 provider 请求。给了就做 canary 扫描（[R] L717：实际 provider 请求要纳入隔离验收）。"
+    }
+  }
+}

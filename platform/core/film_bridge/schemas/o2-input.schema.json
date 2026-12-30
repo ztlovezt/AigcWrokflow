@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://toonflow.local/schemas/o2-input.schema.json",
+  "title": "original/o2-input/1",
+  "description": "O2（GenerationUnit 与成本档）的输入契约。本节点闭合 [P2-01] §4.2（content_map 生成方式）、§4.3（帧上限/模型能力映射）、§4.5（成本档）三项未覆盖。fail-closed：缺任一必填即拒绝。",
+  "type": "object",
+  "required": ["node", "version", "shot_package"],
+  "additionalProperties": false,
+  "properties": {
+    "node": {"const": "O2"},
+    "version": {"type": "string", "minLength": 1},
+    "shot_package": {
+      "type": "object",
+      "required": ["schema", "shot_set_hash", "source_mode", "shots"],
+      "description": "O1 已校验通过的 ShotPackage。",
+      "properties": {
+        "schema": {"const": "shot-package/1"},
+        "source_mode": {"const": "original"}
+      }
+    },
+    "shot_unit_map": {
+      "type": ["object", "null"],
+      "description": "Shot→Unit 映射（P2-02 契约）。给了就校验「每个 shot 都被映射到某 unit」（漏镜 ⇒ 该镜永不产出回执）。"
+    },
+    "model_capabilities": {
+      "type": ["object", "null"],
+      "description": "模型能力表：{model_id: {max_frames, max_fps, reference_required}}。**缺失即拒绝** —— 不知道能不能跑就不能放行。"
+    },
+    "frame_caps": {
+      "type": ["object", "null"],
+      "description": "本机帧上限：{cap_name: max_frames}。缺省用保守默认值。",
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    }
+  }
+}

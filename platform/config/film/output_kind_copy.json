@@ -1,0 +1,20 @@
+{
+  "schema": "film/output-kind-copy/1",
+  "updated_at": "2026-12-09T16:23:35+0800",
+  "confirmed_by": "项目负责人（2026-12-09 会话内确认）",
+  "preview": {
+    "label": "预览样片·未成片",
+    "output_kind": "preview",
+    "meaning": "R5 样片 / 白模预演；**不是成片**，不得作为 Final 交付"
+  },
+  "final": {
+    "label": "成片·2K 拼回完成",
+    "output_kind": "final",
+    "meaning": "R8 拼回成功并产生 release 后才成立"
+  },
+  "r8_blocked": {
+    "label": "R8 拼回不可用，整包状态 BLOCKED_R8，当前仅为预览",
+    "aggregate_status": "BLOCKED_R8"
+  },
+  "note": "文案由负责人 2026-12-09 确认；分型判定仍由 P4-07 的 classify_artifact_kind / require_final 执行（文案不参与判定）。"
+}

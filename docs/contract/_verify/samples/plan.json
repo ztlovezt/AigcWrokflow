@@ -1,0 +1,103 @@
+{
+  "manifest_version": "1",
+  "project_id": "proj-p1",
+  "shot_set_hash": "a1b2c3d4",
+  "knowledge_versions": {
+    "script_method": "2026-11"
+  },
+  "included": [
+    {
+      "entry_id": "doc:shot-brief@1.0.0",
+      "entry_type": "document",
+      "version": "1.0.0",
+      "source_ref": "docs/contract/_verify/samples/brief.md",
+      "role": "shot_brief"
+    },
+    {
+      "entry_id": "asset:character-a@sha",
+      "entry_type": "asset",
+      "version": "sha256:7f3a",
+      "source_ref": "output/assets/character_a.png",
+      "role": "reference"
+    },
+    {
+      "entry_id": "canvas:proj-p1@rev3",
+      "entry_type": "canvas",
+      "version": "rev3",
+      "source_ref": "toonflow://project/proj-p1/canvas",
+      "role": "composition"
+    },
+    {
+      "entry_id": "skill:07-F@2.1.0",
+      "entry_type": "skill",
+      "version": "2.1.0",
+      "source_ref": "packages/skills/07-F",
+      "role": "lighting"
+    },
+    {
+      "entry_id": "knowledge:script-method@2026-11",
+      "entry_type": "knowledge",
+      "version": "2026-11",
+      "source_ref": "output/knowledge/script_method",
+      "role": "methodology"
+    },
+    {
+      "entry_id": "tool:frame-analysis@1.0.0",
+      "entry_type": "tool_result",
+      "version": "1.0.0",
+      "source_ref": "tool://frame_analysis/run-7",
+      "role": "analysis"
+    }
+  ],
+  "excluded": [
+    {
+      "entry_id": "doc:shot-brief-draft@0.9.0",
+      "entry_type": "document",
+      "exclusion_reason": "draft_unlocked",
+      "source_ref": "toonflow://project/proj-p1/drafts/brief_v0.9",
+      "marker": "CANARY-DRAFT-9c1e"
+    },
+    {
+      "entry_id": "canvas:proj-p1@rev2",
+      "entry_type": "canvas",
+      "exclusion_reason": "stale_revision",
+      "source_ref": "toonflow://project/proj-p1/canvas@rev2",
+      "marker": "CANARY-STALE-4b77"
+    },
+    {
+      "entry_id": "asset:character-b@sha",
+      "entry_type": "asset",
+      "exclusion_reason": "other_project",
+      "source_ref": "toonflow://project/proj-Q9/assets/character_b.png",
+      "marker": "CANARY-OTHER-2a55"
+    },
+    {
+      "entry_id": "knowledge:stylebook-legacy@0.3",
+      "entry_type": "knowledge",
+      "exclusion_reason": "out_of_scope",
+      "source_ref": "output/knowledge/stylebook_legacy",
+      "marker": "CANARY-OOS-8d31"
+    }
+  ],
+  "provider_request": {
+    "provider_id": "local-comfyui",
+    "model_id": "h3-local",
+    "workflow_id": "remake.h3.local_to_api.v1",
+    "seed": 20261205,
+    "negative": "低清, 变形",
+    "prompt": "夜雨街道，霓虹反光，中景推入",
+    "params": {
+      "fps": 24,
+      "duration_s": 5,
+      "width": 1920,
+      "height": 1080
+    },
+    "reference_bindings": [
+      {
+        "role": "reference",
+        "asset_id": "asset:character-a",
+        "content_sha256": "7f3a"
+      }
+    ]
+  }
+}

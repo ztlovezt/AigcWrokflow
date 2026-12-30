@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "film/palette-catalog/1",
+  "title": "导演风格与色卡清单（Y10）",
+  "type": "object",
+  "required": ["schema", "catalog_version", "palettes"],
+  "properties": {
+    "schema": { "const": "film/palette-catalog/1" },
+    "catalog_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "notes": { "type": "string" },
+    "palettes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "version", "source_category", "license_ref", "params"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+          "source_category": { "type": "string", "enum": ["自撰", "负责人授权复刻", "授权导入", "上游MIT继承"] },
+          "license_ref": { "type": "string" },
+          "params": {
+            "type": "object",
+            "required": ["tone", "contrast", "temperature", "saturation", "grain", "mood"],
+            "properties": {
+              "tone": { "type": "string" },
+              "contrast": { "type": "string" },
+              "temperature": { "type": "string" },
+              "saturation": { "type": "string" },
+              "grain": { "type": "string" },
+              "mood": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

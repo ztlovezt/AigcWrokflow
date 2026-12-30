@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://toonflow.local/schemas/o0-input.schema.json",
+  "title": "original/o0-input/1",
+  "description": "O0（来源与权利校验）的输入契约。O0 核对两份既有台账：[BOM] docs/legal/ASSET-BOM.csv 与 [SKILL] docs/legal/SKILL-SOURCE-LEDGER.md。fail-closed：缺任一必填即拒绝；台账缺失即拒绝（无台账即无权利依据）。",
+  "type": "object",
+  "required": ["node", "version", "source_ref", "egress_policy"],
+  "additionalProperties": false,
+  "properties": {
+    "node": {"const": "O0"},
+    "version": {"type": "string", "minLength": 1},
+    "source_ref": {
+      "type": "object",
+      "required": ["origin", "project_id"],
+      "additionalProperties": true,
+      "description": "来源声明（创作域带来）。origin 只能是 'original' —— 原创链不接受参考片来源。",
+      "properties": {
+        "origin": {"const": "original"},
+        "project_id": {"type": "string", "minLength": 1},
+        "shot_set_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "source_url": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "assets": {
+      "type": "array",
+      "description": "涉及的资产 id（须在 [BOM] 在册且 APPROVED）。允许为空数组 —— 原创链可能不用任何既有资产。",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "skills": {
+      "type": "array",
+      "description": "涉及的技能 id（须在 [SKILL] 在册且 source_category / version 均非占位符）。",
+      "items": {"type": "string", "pattern": "^\\d{2}-[A-Z]$"}
+    },
+    "egress_policy": {
+      "type": "object",
+      "required": ["allowed", "license", "evidence"],
+      "additionalProperties": true,
+      "description": "出网许可（[R] §13 L708「出网许可」）。license / evidence 不得是占位符。",
+      "properties": {
+        "allowed": {"type": "boolean"},
+        "license": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1},
+        "endpoints": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

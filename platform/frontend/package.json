@@ -1,0 +1,28 @@
+{
+  "name": "ai-pipeline-workbench-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AI 短视频流水线工作台前端（Vite + Vue 3 + Pinia + Element Plus）——阶段 4 生产切换版",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "python tests/e2e/run_all.py"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "element-plus": "^2.9.1",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^25.0.1",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

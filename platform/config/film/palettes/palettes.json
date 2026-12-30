@@ -1,0 +1,127 @@
+{
+  "schema": "film/palette-catalog/1",
+  "catalog_version": "1.0.0",
+  "notes": "导演风格与色卡（Y10）。**中性自撰**：不使用真实导演姓名/肖像（规避肖像权与姓名权，U1-R6）；**不承诺数量**（不写 200 套）；许可逐项登记（L-SELF）。参考侧逐条清单无公开来源的项标 open，不空壳凑数。",
+  "palettes": [
+    {
+      "id": "coolUrban",
+      "name": "冷峻都市",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "冷青灰基调，阴影偏蓝",
+        "contrast": "中高",
+        "temperature": "偏冷（约 6500K）",
+        "saturation": "中低",
+        "grain": "轻微",
+        "mood": "理性、疏离、都市感"
+      }
+    },
+    {
+      "id": "warmRetro",
+      "name": "暖黄怀旧",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "暖黄橙基调，高光偏金",
+        "contrast": "中",
+        "temperature": "偏暖（约 4300K）",
+        "saturation": "中",
+        "grain": "胶片颗粒明显",
+        "mood": "怀旧、温度、回忆感"
+      }
+    },
+    {
+      "id": "noirContrast",
+      "name": "高对比黑白",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "纯黑白灰阶",
+        "contrast": "高（硬光剪影）",
+        "temperature": "中性",
+        "saturation": "零（黑白）",
+        "grain": "明显",
+        "mood": "黑色电影、戏剧化、强明暗"
+      }
+    },
+    {
+      "id": "morandiSoft",
+      "name": "低饱和莫兰迪",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "灰调 pastel，整体降饱和",
+        "contrast": "低",
+        "temperature": "中性偏暖",
+        "saturation": "低",
+        "grain": "极轻",
+        "mood": "安静、克制、高级感"
+      }
+    },
+    {
+      "id": "tealOrange",
+      "name": "青橙电影感",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "阴影青、高光橙（teal & orange）",
+        "contrast": "高",
+        "temperature": "冷暖分离",
+        "saturation": "中高",
+        "grain": "轻",
+        "mood": "商业大片、强视觉冲突"
+      }
+    },
+    {
+      "id": "japanFresh",
+      "name": "日系清新",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "高明度、淡彩、空气感",
+        "contrast": "低",
+        "temperature": "中性偏暖",
+        "saturation": "中低",
+        "grain": "极轻",
+        "mood": "治愈、日常、通透"
+      }
+    },
+    {
+      "id": "nightBlue",
+      "name": "暗夜蓝调",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "深蓝夜场，点光源暖斑",
+        "contrast": "高（暗部压黑）",
+        "temperature": "偏冷",
+        "saturation": "中",
+        "grain": "中",
+        "mood": "夜戏、悬疑、孤独"
+      }
+    },
+    {
+      "id": "documentaryNatural",
+      "name": "纪实自然光",
+      "version": "1.0.0",
+      "source_category": "自撰",
+      "license_ref": "L-SELF",
+      "params": {
+        "tone": "自然还原、无风格化偏移",
+        "contrast": "中",
+        "temperature": "随场景自然光",
+        "saturation": "中",
+        "grain": "无",
+        "mood": "纪实、真实、不干预"
+      }
+    }
+  ]
+}

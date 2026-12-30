@@ -1,0 +1,80 @@
+{
+  "schema": "shot-unit-map/1",
+  "shot_map_revision": "45566df69e81407923d62437637ef72372dc15cce1a62bba64d50c3fa4f073d8",
+  "shot_set_hash": "3f1c9a7e5b2d8046ae1c37f9b6d2508c4e7a1f3b95d6c2084ef7a1b3c5d9e602",
+  "source_project": {
+    "toonflow_project_id": "tf-proj-demo-001",
+    "film_project_id": "film-demo-001"
+  },
+  "target_pipeline_version": "original.h3.local_to_api.v1",
+  "units": [
+    {
+      "unit_id": "unit-a",
+      "unit_key": "R4A",
+      "ordinal": 1,
+      "shot_ids": [
+        "shot-0001",
+        "shot-0002"
+      ],
+      "aggregation": "many_to_one",
+      "duration": 6.5,
+      "content_map": {
+        "character.ref": {
+          "slot": "character.ref",
+          "content_type": "identity",
+          "asset_id": "asset-char-001"
+        },
+        "scene.corridor": {
+          "slot": "scene.corridor",
+          "content_type": "environment",
+          "asset_id": "asset-scene-002"
+        }
+      },
+      "reference_bindings": [
+        {
+          "slot": "character.ref",
+          "asset_id": "asset-char-001",
+          "asset_sha256": "35f2153bae4549cb993264b5775d52127765a0742719c748f1c27399cdf2d8c7",
+          "scope": "run"
+        }
+      ],
+      "source_mode": "original"
+    },
+    {
+      "unit_id": "unit-b",
+      "unit_key": "R4B",
+      "ordinal": 2,
+      "shot_ids": [
+        "shot-0003"
+      ],
+      "aggregation": "one_to_one",
+      "duration": 3.0,
+      "content_map": {
+        "scene.corridor": {
+          "slot": "scene.corridor",
+          "content_type": "environment",
+          "asset_id": "asset-scene-002"
+        }
+      },
+      "reference_bindings": [],
+      "source_mode": "original"
+    }
+  ],
+  "shot_index": [
+    {
+      "shot_id": "shot-0001",
+      "unit_id": "unit-a",
+      "ordinal_in_unit": 1
+    },
+    {
+      "shot_id": "shot-0002",
+      "unit_id": "unit-a",
+      "ordinal_in_unit": 2
+    },
+    {
+      "shot_id": "shot-0003",
+      "unit_id": "unit-b",
+      "ordinal_in_unit": 1
+    }
+  ]
+}

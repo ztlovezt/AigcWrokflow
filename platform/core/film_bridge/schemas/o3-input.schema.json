@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://toonflow.local/schemas/o3-input.schema.json",
+  "title": "original/o3-input/1",
+  "description": "O3（资产绑定与 manifest）的输入契约。O3 闭合 [R] L704 的 Run 级/单元级 bindings 形态。**允许无参考图**：确无需要的槽位须显式标 unbound_reason；需要而未绑定的槽位一律拒绝。fail-closed：缺任一必填即拒绝。",
+  "type": "object",
+  "required": ["node", "version", "shot_package", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "node": {"const": "O3"},
+    "version": {"type": "string", "minLength": 1},
+    "shot_package": {
+      "type": "object",
+      "required": ["schema", "shot_set_hash", "source_mode"],
+      "description": "O1 已校验通过的 ShotPackage。",
+      "properties": {
+        "schema": {"const": "shot-package/1"},
+        "source_mode": {"const": "original"}
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "description": "O2 产出的 GenerationUnit 列表。每项须含 unit_id 与 content_map。"
+    },
+    "content_map": {
+      "type": ["object", "null"],
+      "description": "O2 产出的全局 content_map（各单元 content_map 的并集视图）。"
+    },
+    "reference_bindings": {
+      "type": "array",
+      "description": "创作域带来的绑定声明。每项须含 slot / asset_id；scope 只能是 run / unit。",
+      "items": {
+        "type": "object",
+        "required": ["slot", "asset_id"],
+        "additionalProperties": false,
+        "properties": {
+          "slot": {"type": "string", "minLength": 1},
+          "asset_id": {"type": "string", "minLength": 1},
+          "asset_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "scope": {"type": "string", "enum": ["run", "unit"]}
+        }
+      }
+    }
+  }
+}

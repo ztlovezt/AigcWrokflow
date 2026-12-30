@@ -1,0 +1,49 @@
+{
+  "r1": {
+    "tag": "08_reject_string_to_image",
+    "before": {
+      "edges": 2,
+      "valid": 0
+    },
+    "mid": {
+      "valid": 0,
+      "invalid": 0,
+      "connecting": 1
+    },
+    "after": {
+      "edges": 2,
+      "valid": 0,
+      "edgeIds": [
+        "edge-text1-imgGen1",
+        "edge-imgGen1-img1"
+      ],
+      "toast": []
+    },
+    "delta": 0
+  },
+  "r2": {
+    "tag": "09_allow_string_to_multi",
+    "before": {
+      "edges": 2,
+      "valid": 0
+    },
+    "mid": {
+      "valid": 1,
+      "invalid": 0,
+      "connecting": 1
+    },
+    "after": {
+      "edges": 2,
+      "valid": 0,
+      "edgeIds": [
+        "edge-text1-imgGen1",
+        "edge-imgGen1-img1"
+      ],
+      "toast": []
+    },
+    "delta": 0
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "path": "assets/trumanMap/kiln/models/modeldebc9e743c3849ec86deb6ff23e63cd6.glb",
+  "bytes": 3376,
+  "kiln": {
+    "programId": "23760084-bd47-4e0d-be53-736025bf2ea4",
+    "revisionId": "2c2e62bec2393a6bfb677898714980beff89943ed474cd48b4bfcb4288baff30",
+    "sourcePath": "assets/trumanMap/kiln/source/program2c2e62bec2393a6bfb677898714980beff89943ed474cd48b4bfcb4288baff30.mjs",
+    "glbSha256": "b117fe8d2539b4ec2f761311d04f8bb64197e277c5dddb04979a723583b5bfb6",
+    "deliveryPath": "assets/trumanMap/kiln/deliveries/delivery6f7bef65f26e4bd5a13ae5f48b4f3307.json"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_comment": "演示用：故意包含 canary 哨兵的 payload —— verify --payload 应检出并以退出码 1 拒绝。",
+  "provider_id": "local-comfyui",
+  "model_id": "h3-local",
+  "workflow_id": "remake.h3.local_to_api.v1",
+  "seed": 20261205,
+  "negative": "低清, 变形",
+  "prompt": "夜雨街道，霓虹反光，中景推入。草稿补充：CANARY-DRAFT-9c1e",
+  "params": {
+    "fps": 24,
+    "duration_s": 5,
+    "width": 1920,
+    "height": 1080
+  },
+  "reference_bindings": [
+    {
+      "role": "reference",
+      "asset_id": "asset:character-a",
+      "content_sha256": "7f3a"
+    }
+  ]
+}

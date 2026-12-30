@@ -1,0 +1,59 @@
+{
+  "results": [
+    {
+      "name": "01_hello",
+      "note": "登录页（图形验证码登录门真实存在）",
+      "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_01_hello.png",
+      "url": "http://127.0.0.1:3000/#/hello",
+      "text": "简体中文 快速开始 登录 Toonflow 即可免配置快速开始，直接开启创作。 登录 注册 手机号或邮箱 密码 图形验证码 忘记密码 登录 配置第三方模型 或 稍后配置 设备互联 © 2026 Toonflow · 保留所有权利。 Toonflow",
+      "vueFlow": 0,
+      "nodes": 0,
+      "edges": 0,
+      "handles": 0,
+      "handleValid": 0,
+      "nodeTypes": []
+    },
+    {
+      "name": "02_home",
+      "note": "点击「稍后配置」后的首页",
+      "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_02_home.png",
+      "url": "http://127.0.0.1:3000/#/home",
+      "text": "25 : 23 : 18 : 45 🔥双十二充值狂欢🔥Toonflow 充值加赠！单笔阶梯送：充100得120，充1000得1250，冲3000得3900！充得越多，送得越狠，最高加赠30%！ 限时参与 Toonflow 首页 项目 探索 素材库 插件市场 白模预演 更多 今天要做点什么？ 工作目录 选择模型 选择工作目录 请先选择一个空文件夹作为工作目录，画布和素材会保存在这里。 项目 更多 新建项目 或打开已有项目 探索 更多 kongbai 芯·纪元 0 ACT AI全自动生成的创意混剪 0 ACT Storm2爆款视频复刻 6",
+      "vueFlow": 0,
+      "nodes": 0,
+      "edges": 0,
+      "handles": 0,
+      "handleValid": 0,
+      "nodeTypes": []
+    },
+    {
+      "name": "03_workspace",
+      "note": "工作区/画布页",
+      "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_03_workspace.png",
+      "url": "http://127.0.0.1:3000/#/workspace",
+      "text": "从左上角打开一个画布，就可以开始创作啦 选择画布 画布 文档 新对话 输入消息，长按语音输入，@ 提及节点输出或全局素材… 选择模型",
+      "vueFlow": 1,
+      "nodes": 0,
+      "edges": 0,
+      "handles": 0,
+      "handleValid": 0,
+      "nodeTypes": []
+    },
+    {
+      "name": "04_home_again",
+      "note": "再次进入首页",
+      "file": "C:\\AI\\Ai_Agent\\AI自媒体赛道\\docs\\baseline\\_shot_04_home_again.png",
+      "url": "http://127.0.0.1:3000/#/home",
+      "text": "25 : 23 : 18 : 23 🔥双十二充值狂欢🔥Toonflow 充值加赠！单笔阶梯送：充100得120，充1000得1250，冲3000得3900！充得越多，送得越狠，最高加赠30%！ 限时参与 Toonflow 首页 项目 探索 素材库 插件市场 白模预演 更多 今天要做点什么？ 工作目录 选择模型 选择工作目录 请先选择一个空文件夹作为工作目录，画布和素材会保存在这里。 项目 更多 新建项目 或打开已有项目 探索 更多 kongbai 芯·纪元 0 ACT AI全自动生成的创意混剪 0 ACT Storm2爆款视频复刻 6",
+      "vueFlow": 0,
+      "nodes": 0,
+      "edges": 0,
+      "handles": 0,
+      "handleValid": 0,
+      "nodeTypes": []
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

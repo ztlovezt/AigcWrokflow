@@ -1,0 +1,35 @@
+# 行尾策略（P1-01 新增，非上游文件）
+#
+# 背景：本机 Git 的 system 级 core.autocrlf=true，会把仓库内 LF 文件在检出时
+# 转成 CRLF。这会让以下归档哈希全部失配，破坏 P1-02 的可复现性基线：
+#   - bun.lock            git blob 271c244c5a3ed42f97e3c2652dac14d1a423e6e2
+#   - patches/*.patch     4 个补丁的 SHA256（见 ../legal/BASELINE-LICENSE.md §6.4）
+#   - LICENSE             SHA256 e301150b3205cbb097e30c30e488f5a9ac9a70cbcfe819b8d486367812a53ef7
+#
+# 策略：仓库内一律按 LF 检出/提交，禁用 CRLF 转换。
+# 该文件不修改任何上游业务代码，仅约束 Git 的行尾处理。
+
+* text=auto eol=lf
+
+# 锁文件与补丁必须逐字节保持上游原样，禁止任何转换
+bun.lock        -text
+bun.lockb       -text
+patches/**      -text
+LICENSE         -text
+
+# 二进制资产
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.mp4    binary
+*.mp3    binary
+*.wav    binary
+*.zip    binary
+*.wasm   binary

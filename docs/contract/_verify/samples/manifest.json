@@ -1,0 +1,118 @@
+{
+  "cache_key": "3fbfd7a97587510a3632bc126767727ca584be7bba038a46ad58ab543a84ee28",
+  "context_manifest_hash": "dc63f9f3ff8c68de973eb261bc92de75c074b424bb75925dd5bc87ddf3bda8f7",
+  "excluded": [
+    {
+      "content_hash": "1203129664deaba1d65df324a36a734d6b9ebc75d9e47caaaba42513b8529296",
+      "entry_id": "doc:shot-brief-draft@0.9.0",
+      "entry_type": "document",
+      "exclusion_reason": "draft_unlocked",
+      "marker": "CANARY-DRAFT-9c1e",
+      "source_ref": "toonflow://project/proj-p1/drafts/brief_v0.9"
+    },
+    {
+      "content_hash": "1b274b02bf29f668a97cdf170a279f3fbce2718632d217fa93b5861e4e1113ad",
+      "entry_id": "canvas:proj-p1@rev2",
+      "entry_type": "canvas",
+      "exclusion_reason": "stale_revision",
+      "marker": "CANARY-STALE-4b77",
+      "source_ref": "toonflow://project/proj-p1/canvas@rev2"
+    },
+    {
+      "content_hash": "b081efa9d1f8fe0dbacad9f6ccc580fea2a1aab5eacb281aec4f2beaf7e7849f",
+      "entry_id": "asset:character-b@sha",
+      "entry_type": "asset",
+      "exclusion_reason": "other_project",
+      "marker": "CANARY-OTHER-2a55",
+      "source_ref": "toonflow://project/proj-Q9/assets/character_b.png"
+    },
+    {
+      "content_hash": "f3ab08218d485c7ffb29ad482fae6a3b1f1d74b0f8cc812d04c5d5382ddab0c0",
+      "entry_id": "knowledge:stylebook-legacy@0.3",
+      "entry_type": "knowledge",
+      "exclusion_reason": "out_of_scope",
+      "marker": "CANARY-OOS-8d31",
+      "source_ref": "output/knowledge/stylebook_legacy"
+    }
+  ],
+  "excluded_hash": "fb667f2a6748d95c1177651f4bd07a8c3070f0e0d36d2982a11717eb4dd10abe",
+  "included": [
+    {
+      "content_hash": "af5235857799af82bc4c4ffd265836246ece58ef488feae235fe4b257e46af1f",
+      "entry_id": "doc:shot-brief@1.0.0",
+      "entry_type": "document",
+      "role": "shot_brief",
+      "source_ref": "docs/contract/_verify/samples/brief.md",
+      "version": "1.0.0"
+    },
+    {
+      "content_hash": "68d17699e74bf0e129066ef21c20dfee57970c520447e18017b959596cc45c5a",
+      "entry_id": "asset:character-a@sha",
+      "entry_type": "asset",
+      "role": "reference",
+      "source_ref": "output/assets/character_a.png",
+      "version": "sha256:7f3a"
+    },
+    {
+      "content_hash": "8a6c103ac9c3feffe86ea2854af584ab9dfc8791ea79d2db7a359f8580e9e859",
+      "entry_id": "canvas:proj-p1@rev3",
+      "entry_type": "canvas",
+      "role": "composition",
+      "source_ref": "toonflow://project/proj-p1/canvas",
+      "version": "rev3"
+    },
+    {
+      "content_hash": "1f6ebd6fbf306ed4cc48f2c4df75b36c9aa471d2403a3cc289e9dd48a2441b3d",
+      "entry_id": "skill:07-F@2.1.0",
+      "entry_type": "skill",
+      "role": "lighting",
+      "source_ref": "packages/skills/07-F",
+      "version": "2.1.0"
+    },
+    {
+      "content_hash": "7b0cbf9b66892fc27349d7e8a411d4688989d779305be9cfa51b07300def8b63",
+      "entry_id": "knowledge:script-method@2026-11",
+      "entry_type": "knowledge",
+      "role": "methodology",
+      "source_ref": "output/knowledge/script_method",
+      "version": "2026-11"
+    },
+    {
+      "content_hash": "b3dba89da7ad425b388b26029e7288bdc0720c001a238615f6b04e045f691514",
+      "entry_id": "tool:frame-analysis@1.0.0",
+      "entry_type": "tool_result",
+      "role": "analysis",
+      "source_ref": "tool://frame_analysis/run-7",
+      "version": "1.0.0"
+    }
+  ],
+  "included_hash": "3eaaf839f9cf5635fb7e730c17b8b6a4937a382c6bbf9318e1f478e6d67e3c56",
+  "knowledge_versions": {
+    "script_method": "2026-11"
+  },
+  "manifest_version": "1",
+  "project_id": "proj-p1",
+  "provider_request": {
+    "model_id": "h3-local",
+    "negative": "低清, 变形",
+    "params": {
+      "duration_s": 5,
+      "fps": 24,
+      "height": 1080,
+      "width": 1920
+    },
+    "prompt": "夜雨街道，霓虹反光，中景推入",
+    "provider_id": "local-comfyui",
+    "reference_bindings": [
+      {
+        "asset_id": "asset:character-a",
+        "content_sha256": "7f3a",
+        "role": "reference"
+      }
+    ],
+    "seed": 20261205,
+    "workflow_id": "remake.h3.local_to_api.v1"
+  },
+  "provider_request_hash": "899b2736008581614eaf96c53e71eb189edd40cbbbf27ccb19d6ef80593284f8",
+  "shot_set_hash": "a1b2c3d4"
+}

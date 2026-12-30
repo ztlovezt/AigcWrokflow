@@ -1,0 +1,14 @@
+# P6-06 入口层（E1–E4）验证：构建期 flag 决定 adminWeb 路由表
+
+- 口径：真实加载 `packages/multiTenant/adminWeb/routes.ts`，分别在关闭态（MEMBERSHIP_ENABLED=false）与开启态（true）下读取 `adminRoutes` 路由表
+- 脚本位置：仓库外 `.tools/verifyP606Routes.ts`（fork 内未新增任何测试文件）
+- 含义：关闭态路由表**不含**任何会员页路由 ⇒ 其 `import("./pages/*.vue")` 动态 import 不被引用，产物不打包这些页面
+
+```
+exit=0
+PASS E1 :: names=[multiTenantOverview] membershipFound=[]
+PASS E2 :: overview=true
+PASS E3 :: catchAll=true
+PASS E4 :: missing=[] count=7
+SUMMARY total=4 failed=0
+```
