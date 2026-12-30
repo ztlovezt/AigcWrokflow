@@ -1,55 +1,61 @@
-# AigcWrokflow
+# AI 影视创作工作流 · AigcWrokflow
 
-> AI 影视创作工作流 · 工程与代码同步仓库（自 `AI自媒体赛道` 工作区快照）
-> 同步时间：2026-12-29
+本仓是 **AI 自媒体赛道**工程体的**公开发布镜像**。
 
-## 目录结构
+## 仓库分工
 
-| 路径 | 说明 |
-|---|---|
-| `platform/` | Django 平台侧（`core/film_bridge` 桥接、总导演 4 写工具、代理会话 API、测试） |
-| `toonflow/` | Toonflow 前端/服务端 fork（含 P8 批次一与 P6-06 关闭态硬闸改动） |
-| `rea-video/` | rea-video 逆向拆解与复刻工具包 |
-| `docs/` | 总账与许可台账（`reference/YOKO-FEATURE-MAP.md`、`legal/*`、`upstream/*`） |
-| `scripts/` `tools/` `config/` `spec/` `tests/` | 脚本、工具、配置、规格与测试 |
-| `output/` | 交付报告与验收证据（`verification/p606_20261229/` 为 P6-06 关闭态实测证据） |
-| `kaiji-local/` `Skills/` `comfy_workflows/` `social-account-doctor/` | 配套工具与素材 |
+| 仓库 | 内容 | 可见性 |
+| --- | --- | --- |
+| `ztlovezt/Toonflow-app` | Toonflow fork 主体代码与完整提交历史 | private |
+| `ztlovezt/AigcPlatform` | platform 主体代码（Django/DRF 证据与业务事实权威层） | private |
+| `ztlovezt/AigcContract` | 共享契约（config/）与阶段脚本库（scripts/） | private |
+| `ztlovezt/AigcGovernance` | 治理文档（docs/ 台账全集）与验收证据（output/） | private |
+| `ztlovezt/AigcWrokflow` | **本仓**：公开镜像（门面） | public |
 
-## 关键文档
+## 目录说明
 
-- **总账**：`docs/reference/YOKO-FEATURE-MAP.md`（Y19–Y28 与开放项登记见 §1.3 / §1.3.1；实施记录见 §9.11–§9.13）
-- **许可台账**：`docs/legal/SKILL-SOURCE-LEDGER.md`（§10 技能包哈希、§11 色值、§12 第三方依赖）、`docs/legal/AUTHORIZED-REPLICA-NOTICE.md`
-- **上游合并**：`docs/upstream/CONTINUOUS-MERGE.md`（R1–R10 回归清单、C1–C9 定制保护清单）
-- **迭代方案**：`output/reports/2026-12-28_洋子V3.5V3.6_迭代方案_v2_负责人确认修订版.md`（含「批次执行记录」章节）
+| 路径 | 内容 |
+| --- | --- |
+| `docs/architecture/` | 画布契约、多租户边界 |
+| `docs/contract/` | ContextManifest、冻结、阶段、ShotPackage |
+| `docs/reference/` | 总账 YOKO-FEATURE-MAP、Provider 矩阵、来源许可图 |
+| `docs/verification/` | E2E 验证报告 |
+| `docs/upstream/` | 上游持续合并 Runbook 与检查清单 |
+| `docs/legal/` | 许可与授权声明（SBOM、资产清单、授权复刻声明、Tela 许可备注） |
+| `docs/governance/COMMIT-CONVENTION.md` | **四仓提交规范** —— 贡献者与自动化 Agent 的操作手册 |
+| `platform/` | Django/DRF 后端 + film_bridge 证据层 + 平台前端工作台 |
+| `toonflow/` | Toonflow fork 的 TypeScript 主体（apps/ 与 packages/） |
+| `output/reports/` | 交付报告 |
 
-## 排除口径（有意不纳入）
+## 内部文档去哪了
 
-本仓库只同步**工程路径与代码**，以下内容按运行态/大体积/凭据风险排除：
+治理台账全集、阶段执行计划、基线证据与验收报告在 **private** 的 `ztlovezt/AigcGovernance`。
+其中 `SKILL-SOURCE-LEDGER.md` 登记了洋子专有资产的逐包 SHA-256，
+属于**授权随包分发**范围而非**公开索引**范围，故不落在本公开仓。
 
-- **凭据**：`.env` / `*.key` / `*.pem` / `*.p12` / 令牌与凭据 JSON
-- **运行数据**：`apps/data/`、`data/nativeAccounts/`（CLI 登录态）、浏览器 `AppData/`、`data/tools/` 运行时缓存
-- **本地数据库**：`*.sqlite3` / `*.db` / `output/backups/`
-- **依赖与构建产物**：`node_modules/`、`.venv/`、`__pycache__/`、`dist/`、`build/`
-- **中间产物**：`out/`、`.film-backups/`、`restored/`、`_bili_work/`、`_qa_g1/`、`downloads/`
-- **大体积媒体与模型**：视频/PSD/模型权重/归档包；第三方 `.exe` 二进制
-- **可再生成的验证历史**：`output/verification/` 仅保留 `p606_20261229/`
+## 架构要点
 
-> `toonflow/` 与 `rea-video/` 在本仓库中以**普通文件树**形式纳入（不含各自内层 `.git`），以便克隆后即可直接浏览与构建；两者的完整提交历史仍保留在各自上游与本地裸库 `.git/forks/toonflow.git`。
+两个后端、两套前端，不是同一进程：
 
-## 构建与验证（toonflow）
+- **`platform/`（端口 8000）** —— Django 5 + DRF，负责采集证据链（T1/N0–N8）、
+  视频复刻链（T5/R0–R8）、原创九阶段的证据与锁稿层（T6/film_bridge）。
+  它是**证据与业务事实权威**。
+- **`toonflow/`（端口 3000）** —— Bun + Express + Vue 3 的本地 fork，
+  提供主界面、Agent 运行时、媒体/节点/插件体系、filmBridge 代理。
+  它是**页面与执行宿主**。
 
-```bash
-bun install --frozen-lockfile
-bun run routes      # 路由生成（勿手改 router.ts）
-bun run typecheck
-bun run build
-```
+双向调用：
 
-> 仓库要求 `bun@1.4.5`。`typecheck` 在上游基线上存在 1 条 `.hutch/devkit` 错误，属既有问题。
+- `toonflow:3000 /api/filmBridge/*` → `platform:8000 /api/film-bridge/*`
+- `platform → toonflow:3000 /api/agent/session/*`、`/api/providers/workbuddy/v1`
+- 两者共享同一份 `config/` 契约与 `toonflow/data` 只读数据
 
-## 平台侧测试
+## 参与开发
 
-```bash
-cd platform
-python -m pytest core/film_bridge/tests -q
-```
+先读 [`docs/governance/COMMIT-CONVENTION.md`](docs/governance/COMMIT-CONVENTION.md)：
+四仓速查、落点前缀约定（`tf:` / `pf:` / `ct:` / `gv:`）、分支策略、提交信息格式、
+提交前三道门禁、跨仓协同规则与已知故障排查。
+
+## 许可
+
+第三方依赖清单见 `docs/legal/SBOM.csv`。
